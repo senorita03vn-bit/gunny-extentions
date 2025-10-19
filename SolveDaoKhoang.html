@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Đào Khoáng</title>
+<style>
+body {
+  background: #f8f9fa;
+  color: #222;
+  font-family: 'Segoe UI', Arial, sans-serif;
+  padding: 20px;
+  margin: 0;
+}
+
+h1 {
+  text-align: center;
+  color: #1565c0;
+  font-size: 2.2em;
+  margin-bottom: 30px;
+  text-shadow: 0 0 8px rgba(21,101,192,0.2);
+}
+
+.container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 30px;
+  justify-content: center;
+}
+
+.card {
+  flex: 1 1 350px;
+  background: #ffffff;
+  border-radius: 16px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  padding: 30px;
+  border: 1px solid #e0e0e0;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+}
+
+/* Label & input */
+.card label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+  font-weight: 500;
+  color: #333;
+}
+
+.card label input[type="number"],
+.card label select {
+  width: 150px;
+}
+
+/* Tiêu đề nhỏ */
+h2 {
+  color: #1976d2;
+  border-bottom: 2px solid #1976d2;
+  padding-bottom: 10px;
+  margin-bottom: 20px;
+  font-size: 1.4em;
+}
+
+/* Input và select */
+input[type="number"],
+select {
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+  background: #fff;
+  color: #000;
+  width: calc(100% - 120px);
+  box-sizing: border-box;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+input[type="number"]:focus,
+select:focus {
+  border-color: #42a5f5;
+  box-shadow: 0 0 4px rgba(66,165,245,0.4);
+  outline: none;
+}
+
+/* Nút */
+button {
+  margin-top: 20px;
+  padding: 12px 24px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  background: linear-gradient(135deg, #42a5f5, #1e88e5);
+  color: #fff;
+  font-size: 1em;
+  font-weight: bold;
+  width: 100%;
+  transition: background 0.25s, transform 0.2s;
+}
+
+button:hover {
+  background: linear-gradient(135deg, #64b5f6, #2196f3);
+  transform: translateY(-2px);
+}
+
+/* Kết quả */
+.result {
+  margin-top: 20px;
+  font-size: 1.1em;
+  font-weight: bold;
+  color: #0d47a1;
+  background: #e3f2fd;
+  padding: 15px;
+  border-radius: 8px;
+  white-space: pre-line;
+  border-left: 5px solid #2196f3;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .container {
+    flex-direction: column;
+  }
+
+  .card {
+    flex: 1 1 auto;
+  }
+}
+</style>
+
+</head>
+<body>
+
+
+<div class="container">
+  <!-- Bên trái -->
+  <div class="card">
+    <h2>Bán Khoáng</h2>
+    <label>Đá <input type="number" id="da" value="0"></label>
+    <label>Vàng <input type="number" id="vang" value="0"></label>
+    <label>Than Đá <input type="number" id="than" value="0"></label>
+    <label>Sắt <input type="number" id="sat" value="0"></label>
+    <label>Lục Bảo Thạch <input type="number" id="lucbao" value="0"></label>
+    <label>Hồng Bảo Thạch <input type="number" id="hongbao" value="0"></label>
+    <label>Hoàng Bảo Thạch <input type="number" id="hoangbao" value="0"></label>
+    <label>Lam Bảo Thạch <input type="number" id="lambao" value="0"></label>
+    <label>Kim Cương <input type="number" id="kimcuong" value="0"></label>
+    <button onclick="calcSell()">Tính</button>
+    <div id="resultSell" class="result"></div>
+  </div>
+
+  <!-- Bên phải -->
+  <div class="card">
+    <h2>Mua Item</h2>
+    <label>Số Lượng: <input type="number" id="buyQty" value="1"></label>
+    <label>Item:
+      <select id="buyItem">
+        <option value="da">Đá Gia Công (700)</option>
+        <option value="thuoc">Thuốc Thú (700)</option>
+        <option value="linhchau">Linh Châu (700)</option>
+        <option value="co">Cỏ Thiệp (700)</option>
+        <option value="bac">Bạc (2400)</option>
+        <option value="tangcap">Đá Tăng Cấp (2450)</option>
+        <option value="tangcap">Đá Tăng Sao (1050)</option>
+      </select>
+    </label>
+    <button onclick="calcBuy()">Tính</button>
+    <div id="resultBuy" class="result"></div>
+  </div>
+</div>
+
+<script>
+const sellPrices = { 
+  da: 27, vang:294, than:30, sat:54, lucbao:87, hongbao:126, hoangbao:174, lambo:230, kimcuong:366
+};
+const buyPrices = {
+  thuoc:700, tangcap:2450, tangsao:1050, bac:2400, linhchau:700, co:700, da:700
+};
+
+function calcSell(){
+  let total=0;
+  total+= +document.getElementById("da").value * sellPrices.da;
+  total+= +document.getElementById("vang").value * sellPrices.vang;
+  total+= +document.getElementById("than").value * sellPrices.than;
+  total+= +document.getElementById("sat").value * sellPrices.sat;
+  total+= +document.getElementById("lucbao").value * sellPrices.lucbao;
+  total+= +document.getElementById("hongbao").value * sellPrices.hongbao;
+  total+= +document.getElementById("hoangbao").value * sellPrices.hoangbao;
+  total+= +document.getElementById("lambao").value * sellPrices.lambo;
+  total+= +document.getElementById("kimcuong").value * sellPrices.kimcuong;
+  document.getElementById("resultSell").innerText=`👉 Tổng vàng thu được: ${total}`;
+}
+
+function calcBuy(){
+  const qty = +document.getElementById("buyQty").value;
+  const item = document.getElementById("buyItem").value;
+  const cost = qty * buyPrices[item];
+  document.getElementById("resultBuy").innerText=`👉 Cần ${cost} vàng để mua ${qty} món`;
+}
+</script>
+
+</body>
+</html>

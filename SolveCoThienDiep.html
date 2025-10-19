@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <title>Tính Cỏ Thiện Diệp Gunny</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  
+ 
+  	<link rel="stylesheet" href="assets/css/main.css" />
+</head>
+<body>
+
+
+  <label>LV hiện tại:</label>
+  <select id="curLv"></select>
+  <br>
+
+  <label>LV mục tiêu:</label>
+  <select id="targetLv"></select>
+  <br>
+
+  <button onclick="calcCo()">Tính</button>
+
+  <div id="result" class="result-box">Chưa nhập dữ liệu.</div>
+
+  <script>
+    // Bảng số lượng từ Lv1 → Lv50
+    const coTable = [
+      0,2,3,3,3,4,5,6,8,8,20,   // Lv0-10
+      23,27,30,35,41,46,54,61,71,100, // Lv11-20
+      125,156,196,244,305,382,477,597,746,850, // Lv21-30
+      952,1066,1194,1338,1497,1679,1879,2104,2357,2700, // Lv31-40
+      3078,3509,4000,4560,5199,5926,6756,7702,8780,10000 // Lv41-50
+    ];
+
+    // Điền option cho dropdown
+    const curLvSelect = document.getElementById("curLv");
+    const targetLvSelect = document.getElementById("targetLv");
+    for (let i=30;i<=50;i++) { // Lv hiện tại là 28
+      curLvSelect.innerHTML += `<option value="${i}">Lv ${i}</option>`;
+      targetLvSelect.innerHTML += `<option value="${i}">Lv ${i}</option>`;
+    }
+
+    function calcCo(){
+      let lv = parseInt(curLvSelect.value);
+      let target = parseInt(targetLvSelect.value);
+
+      if(target <= lv){
+        document.getElementById("result").innerHTML = "⚠️ LV mục tiêu phải lớn hơn LV hiện tại!";
+        return;
+      }
+
+      let sum = 0;
+      for(let i = lv+1; i <= target; i++){
+        sum += coTable[i];
+      }
+
+      document.getElementById("result").innerHTML =
+        `👉 Từ LV${lv} → LV${target} cần tổng cộng: <b>${sum.toLocaleString()}</b> cỏ.`;
+    }
+  </script>
+</body>
+</html>

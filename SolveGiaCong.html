@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  
+  <meta charset="UTF-8">
+  <title>SolveGiaCong</title>
+<style>
+body {
+  font-family: 'Segoe UI', Arial, sans-serif;
+  padding: 20px;
+  margin: 0;
+  background: #f9fafc;
+  color: #222;
+}
+
+h1, h2 {
+  color: #1976d2;
+}
+
+.card {
+  background: #ffffff;
+  padding: 20px;
+  margin: 15px 0;
+  border-radius: 12px;
+  box-shadow: 0 3px 8px rgba(0,0,0,0.15);
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid #ddd;
+}
+
+label {
+  margin: 5px 10px 5px 0;
+  display: inline-block;
+  color: #333;
+  font-weight: 600;
+}
+
+input, select {
+  padding: 6px 10px;
+  border-radius: 6px;
+  border: 1px solid #bbb;
+  background: #fff;
+  color: #000;
+  transition: border-color 0.25s, box-shadow 0.25s;
+}
+
+input:focus, select:focus {
+  border-color: #42a5f5;
+  box-shadow: 0 0 4px rgba(66,165,245,0.5);
+  outline: none;
+}
+
+button {
+  background: linear-gradient(135deg, #42a5f5, #1976d2);
+  color: white;
+  border: none;
+  border-radius: 6px;
+  padding: 9px 16px;
+  cursor: pointer;
+  margin-top: 10px;
+  font-weight: 600;
+  transition: 0.3s;
+}
+
+button:hover {
+  background: linear-gradient(135deg, #64b5f6, #1e88e5);
+  transform: translateY(-2px);
+}
+
+.result {
+  margin-top: 15px;
+  white-space: pre-line;
+  font-weight: bold;
+  color: #0d47a1;
+  background: #f3f8ff;
+  border-left: 5px solid #42a5f5;
+  padding: 12px;
+  border-radius: 6px;
+}
+
+.mode {
+  margin: 10px 0;
+  background: #fff;
+  padding: 12px 16px;
+  border-radius: 8px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+  border: 1px solid #ddd;
+}
+
+.mode label {
+  font-weight: 500;
+  color: #333;
+  margin-right: 15px;
+}
+
+.hidden {
+  display: none;
+}
+</style>
+
+</head>
+<body>
+
+  <div class="mode">
+    <label><input type="radio" name="mode" value="1" checked onchange="switchMode()"> Chế độ 1: Tính số vật phẩm cần</label>
+    <label><input type="radio" name="mode" value="2" onchange="switchMode()"> Chế độ 2: Nhập số vật phẩm hiện có</label>
+  </div>
+
+  <!-- Chế độ 1 -->
+  <div id="mode1" class="card">
+    <h2>Chế độ 1: Tính số vật phẩm cần</h2>
+    <label>Bậc hiện tại:
+      <select id="tierFrom"></select>
+    </label>
+    <label>Lv hiện tại:
+      <select id="lvFrom"></select>
+    </label>
+ 
+    <label>Bậc mục tiêu:
+      <select id="tierTo"></select>
+    </label>
+    <label>Lv mục tiêu:
+      <select id="lvTo"></select>
+    </label>
+
+    <button onclick="calcMode1()">Tính</button>
+    <div id="result1" class="result"></div>
+  </div>
+
+  <!-- Chế độ 2 -->
+  <div id="mode2" class="card hidden">
+    <h2>Chế độ 2: Nhập số vật phẩm hiện có</h2>
+    <label>Đá: <input id="have_da" type="number" value="0"></label>
+    <label>Đồng: <input id="have_dong" type="number" value="0"></label>
+    <label>Bạc: <input id="have_bac" type="number" value="0"></label>
+    <label>Vàng: <input id="have_vang" type="number" value="0"></label>
+    <label>Ngọc: <input id="have_ngoc" type="number" value="0"></label>
+    <button onclick="calcMode2()">Tính bậc tối đa</button>
+    <div id="result2" class="result"></div>
+  </div>
+
+<script>
+const costs = {
+  da:   [0,21,28,37,52,69,95,128,174,237,321,437,593,805,1094],
+  dong: [0,30,42,57,77,104,142,193,261,356,482,656,890,1210,1642],
+  bac:  [0,37,51,69,93,127,173,234,318,433,587,797,1082,1470,1997],
+  vang: [0,41,56,76,102,140,189,257,349,474,644,875,1188,1613,2191],
+  ngoc: [0,43,59,80,109,148,201,272,371,503,683,927,1260,1710,2324]
+};
+
+const order = ["da","dong","bac","vang","ngoc"];
+const names = {da:"Đá",dong:"Đồng",bac:"Bạc",vang:"Vàng",ngoc:"Ngọc"};
+const convert = { da:4, dong:3, bac:2, vang:2 };
+
+function fillSelects(){
+  // bậc
+  for (let t of order){
+    tierFrom.innerHTML += `<option value="${t}">${names[t]}</option>`;
+    tierTo.innerHTML   += `<option value="${t}">${names[t]}</option>`;
+  }
+  // lv
+  for(let i=0;i<=14;i++){
+    lvFrom.innerHTML += `<option value="${i}">${i}</option>`;
+    lvTo.innerHTML   += `<option value="${i}">${i}</option>`;
+  }
+}
+fillSelects();
+
+function switchMode(){
+  let mode=document.querySelector('input[name="mode"]:checked').value;
+  document.getElementById("mode1").classList.add("hidden");
+  document.getElementById("mode2").classList.add("hidden");
+  document.getElementById("mode"+mode).classList.remove("hidden");
+}
+
+function tierIndex(tier){ return order.indexOf(tier); }
+
+function calcMode1(){
+  const tierFrom = document.getElementById("tierFrom").value;
+  const lvFrom   = +document.getElementById("lvFrom").value;
+  const tierTo   = document.getElementById("tierTo").value;
+  const lvTo     = +document.getElementById("lvTo").value;
+
+  if(tierIndex(tierTo)<tierIndex(tierFrom) || 
+     (tierFrom===tierTo && lvTo<=lvFrom)){
+    result1.innerText="⚠️ Mục tiêu phải cao hơn hiện tại";
+    return;
+  }
+
+  let need = {da:0,dong:0,bac:0,vang:0,ngoc:0};
+
+  // bậc hiện tại: từ lvFrom+1 → hết bậc hoặc tới lvTo (nếu cùng bậc)
+  for(let i=lvFrom+1;i<= (tierFrom===tierTo? lvTo:14);i++){
+    need[tierFrom]+=costs[tierFrom][i];
+  }
+
+  // bậc trung gian full (nếu có)
+  for(let t=tierIndex(tierFrom)+1;t<tierIndex(tierTo);t++){
+    const tier=order[t];
+    for(let i=1;i<=14;i++) need[tier]+=costs[tier][i];
+  }
+
+  // bậc mục tiêu (nếu khác bậc): từ lv1 → lvTo
+  if(tierFrom!==tierTo){
+    for(let i=1;i<=lvTo;i++){
+      need[tierTo]+=costs[tierTo][i];
+    }
+  }
+
+  // in kết quả
+  let out=`👉 Cần để nâng từ ${names[tierFrom]} Lv${lvFrom} → ${names[tierTo]} Lv${lvTo}\n`;
+  for(const t of order){
+    if(need[t]>0) out+=`- ${names[t]}: ${need[t]}\n`;
+  }
+  result1.innerText=out;
+}
+
+function calcMode2(){
+  let have = {
+    da:+document.getElementById("have_da").value,
+    dong:+document.getElementById("have_dong").value,
+    bac:+document.getElementById("have_bac").value,
+    vang:+document.getElementById("have_vang").value,
+    ngoc:+document.getElementById("have_ngoc").value
+  };
+  let log="", result="";
+
+  for(let t=0;t<order.length;t++){
+    const tier=order[t];
+    let used=0, lv=0;
+
+    for(let i=1;i<=14;i++){
+      if(have[tier]>=costs[tier][i]){
+        have[tier]-=costs[tier][i];
+        used+=costs[tier][i];
+        lv=i;
+      } else break;
+    }
+    log+=`${names[tier]}: Đã dùng ${used}, còn dư ${have[tier]}\n`;
+
+    if(lv<14){ 
+      result=`👉 Kết quả: ${names[tier]} Lv${lv}`; 
+      result2.innerText=log+result;
+      return;
+    }
+
+    // nếu full tier → đổi dư sang bậc kế
+    if(tier!=="ngoc" && have[tier]>0){
+      let next=order[t+1];
+      have[next]+=Math.floor(have[tier]/convert[tier]);
+      have[tier]=have[tier]%convert[tier];
+    }
+  }
+  result=`👉 Kết quả: Ngọc Lv14 (Full) 🎉`;
+  result2.innerText=log+result;
+}
+</script>
+</body>
+</html>

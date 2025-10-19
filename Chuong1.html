@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <title>Chương 1</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <style>
+    /* ========== Cài đặt chung ========== */
+    body {
+      background-color: #f9fafb; /* nền trắng nhạt */
+      color: #222;
+      font-family: 'Segoe UI', Arial, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 20px;
+    }
+
+    .wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      max-width: 900px;
+      width: 100%;
+    }
+
+    /* ========== Panel ========== */
+    .panel {
+      background-color: #fff;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+      flex: 1;
+      min-width: 280px;
+      border: 1px solid #e5e7eb;
+    }
+
+    .panel h1 {
+      font-size: 1.8em;
+      color: #2563eb; /* xanh lam đậm */
+      text-align: center;
+      margin-top: 0;
+      margin-bottom: 20px;
+      border-bottom: 1px solid #e5e7eb;
+      padding-bottom: 10px;
+    }
+
+    /* ========== Forms & Controls ========== */
+    label {
+      display: block;
+      margin-bottom: 5px;
+      font-weight: 600;
+      color: #374151;
+    }
+
+    select {
+      width: 100%;
+      padding: 8px;
+      margin-bottom: 15px;
+      border-radius: 4px;
+      background-color: #fff;
+      border: 1px solid #cbd5e1;
+      color: #111;
+      font-size: 0.9em;
+      -webkit-appearance: none;
+      -moz-appearance: none;
+      appearance: none;
+      background-image: url('data:image/svg+xml;utf8,<svg fill="%23333" height="24" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M7 10l5 5 5-5z"/></svg>');
+      background-repeat: no-repeat;
+      background-position: right 8px center;
+      cursor: pointer;
+    }
+
+    button {
+      padding: 8px 14px;
+      font-size: 0.9em;
+      font-weight: bold;
+      border-radius: 4px;
+      border: none;
+      cursor: pointer;
+      transition: background-color 0.2s, transform 0.2s;
+      flex: 1;
+    }
+
+    #btnSolve {
+      background-color: #2563eb;
+      color: #fff;
+    }
+
+    #btnSolve:hover {
+      background-color: #1e40af;
+    }
+
+    .ghost {
+      background-color: transparent;
+      color: #374151;
+      border: 1px solid #9ca3af;
+    }
+
+    .ghost:hover {
+      background-color: #f3f4f6;
+      color: #111;
+    }
+
+    .controls, .controlsRow {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .controlsRow {
+      margin-top: 10px;
+    }
+
+    .small {
+      font-size: 0.8em;
+      color: #555;
+    }
+
+    #solutionText {
+      font-weight: bold;
+      color: #2563eb;
+    }
+
+    /* ========== Stack Boxes ========== */
+    .stackWrap {
+      background-color: #f9fafb;
+      border-radius: 8px;
+      padding: 15px;
+      box-shadow: inset 0 0 4px rgba(0, 0, 0, 0.05);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 350px;
+      border: 1px solid #e5e7eb;
+    }
+
+    .stackArea {
+      display: flex;
+      flex-direction: column-reverse;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .box {
+      width: 180px;
+      height: 50px;
+      background-color: #fff;
+      border-radius: 6px;
+      border: 1px solid #d1d5db;
+      display: flex;
+      align-items: center;
+      padding: 8px;
+      gap: 8px;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .box:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+
+    .swatch {
+      width: 35px;
+      height: 35px;
+      border-radius: 50%;
+      border: 1px solid rgba(0, 0, 0, 0.1);
+    }
+
+    .label, .sub {
+      font-size: 0.8em;
+    }
+
+    .sub {
+      color: #6b7280;
+    }
+
+    .arrow {
+      font-size: 1.2em;
+      color: #2563eb;
+      margin-left: auto;
+      transition: transform 0.2s;
+    }
+
+    .box.anim .arrow {
+      animation: spin 0.4s linear infinite;
+    }
+
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    @media (max-width: 600px) {
+      .wrap {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .panel {
+        width: 100%;
+        min-width: unset;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <div class="panel">
+      <h1>Ải 3</h1>
+      <div>
+        <label>Ô 4 (Trên)</label>
+        <select id="c3"></select>
+        <label>Ô 3</label>
+        <select id="c2"></select>
+        <label>Ô 2</label>
+        <select id="c1"></select>
+        <label>Ô 1 (Dưới)</label>
+        <select id="c0"></select>
+      </div>
+      <div class="controls">
+        <button id="btnSolve">Tìm</button>
+        <button id="btnAuto" class="ghost">Chạy</button>
+        <button id="btnStep" class="ghost">Bước</button>
+        <button id="btnReset" class="ghost">Đặt lại</button>
+      </div>
+      <div class="controlsRow">
+        <div class="small">Chuỗi: <span id="solutionText">—</span></div>
+        <div style="margin-left:auto" class="small">
+          Bước: <span id="curStep">0</span>/<span id="totStep">0</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel" style="width:480px;">
+      <div class="stackWrap">
+        <div class="stackArea" id="stackArea"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* Toàn bộ JS giữ nguyên như bạn gửi */
+    const COLORS = ["Xanh Lá", "Hồng", "Đỏ", "Xanh Lam"];
+    const COLOR_MAP = {"Xanh Lá": "#16a34a", "Hồng": "#ec4899", "Đỏ": "#ef4444", "Xanh Lam": "#3b82f6"};
+    function idxOfColor(name) { return COLORS.indexOf(name); }
+    function colorName(i) { return COLORS[i]; }
+    const selects = [document.getElementById('c0'), document.getElementById('c1'),
+                     document.getElementById('c2'), document.getElementById('c3')];
+    const stackArea = document.getElementById('stackArea');
+    const btnSolve = document.getElementById('btnSolve');
+    const btnAuto = document.getElementById('btnAuto');
+    const btnStep = document.getElementById('btnStep');
+    const btnReset = document.getElementById('btnReset');
+    const solutionText = document.getElementById('solutionText');
+    const curStepEl = document.getElementById('curStep');
+    const totStepEl = document.getElementById('totStep');
+
+    let state = [0, 0, 0, 0];
+    let boxes = [];
+    let solvingPath = [];
+    let playing = false;
+    let playTimer = null;
+    let playCursor = 0;
+
+    function initSelects() {
+      for (let i = 0; i < 4; i++) {
+        selects[i].innerHTML = '';
+        COLORS.forEach(c => {
+          const o = document.createElement('option');
+          o.value = c; o.text = c;
+          selects[i].add(o);
+        });
+      }
+      selects[0].value = "Hồng";
+      selects[1].value = "Xanh Lá";
+      selects[2].value = "Xanh Lam";
+      selects[3].value = "Xanh Lam";
+      updateStateFromSelects();
+    }
+
+    function updateStateFromSelects() {
+      state = selects.map(s => idxOfColor(s.value));
+      renderAll();
+    }
+
+    function makeBoxes() {
+      stackArea.innerHTML = '';
+      boxes = [];
+      for (let i = 0; i < 4; i++) {
+        const div = document.createElement('div');
+        div.className = 'box i' + i;
+        div.dataset.i = i;
+        div.innerHTML = `
+          <div class="swatch" id="swatch-${i}"></div>
+          <div style="display:flex;flex-direction:column;align-items:flex-start;">
+            <div class="label">Ô ${i + 1} ${i === 0 ? '(Dưới)' : i === 3 ? '(Trên)' : ''}</div>
+            <div class="sub" id="sub-${i}"></div>
+          </div>
+          <div class="arrow" id="arrow-${i}">⟳</div>
+        `;
+        div.addEventListener('click', () => { if (!playing) handleClickBox(i + 1); });
+        stackArea.appendChild(div);
+        boxes.push(div);
+      }
+    }
+
+    function renderAll() {
+      for (let i = 0; i < 4; i++) {
+        const sw = document.getElementById('swatch-' + i);
+        const sub = document.getElementById('sub-' + i);
+        const box = boxes[i];
+        const colorNameStr = colorName(state[i]);
+        if (sw) sw.style.background = COLOR_MAP[colorNameStr] || '#999';
+        if (sub) sub.textContent = colorNameStr;
+        if (box) box.style.borderColor = '#d1d5db';
+      }
+      for (let i = 0; i < 4; i++) selects[i].value = colorName(state[i]);
+    }
+
+    function rotateIdx(idx, dir) { return (idx + dir + 4) % 4; }
+
+    function shootWithAffected(st, col) {
+      const s = st.slice();
+      const affected = [];
+      if (col === 1) { s[0] = rotateIdx(s[0], -1); affected.push({ i: 0, dir: -1 });
+                       s[2] = rotateIdx(s[2], +1); affected.push({ i: 2, dir: +1 }); }
+      else if (col === 2) { s[0] = rotateIdx(s[0], -1); affected.push({ i: 0, dir: -1 });
+                            s[1] = rotateIdx(s[1], -1); affected.push({ i: 1, dir: -1 });
+                            s[2] = rotateIdx(s[2], +1); affected.push({ i: 2, dir: +1 }); }
+      else if (col === 3) { s[1] = rotateIdx(s[1], -1); affected.push({ i: 1, dir: -1 });
+                            s[2] = rotateIdx(s[2], -1); affected.push({ i: 2, dir: -1 });
+                            s[3] = rotateIdx(s[3], +1); affected.push({ i: 3, dir: +1 }); }
+      else if (col === 4) { s[3] = rotateIdx(s[3], -1); affected.push({ i: 3, dir: -1 }); }
+      return { newState: s, affected };
+    }
+
+    function animateAndApply(col) {
+      const info = shootWithAffected(state, col);
+      const affected = info.affected;
+      if (!affected.length) return;
+      affected.forEach(a => { const el = boxes[a.i]; if (!el) return; el.classList.add('anim'); });
+      affected.forEach(a => { const arr = document.getElementById('arrow-' + a.i); if (arr) arr.textContent = a.dir === -1 ? '↺' : '↻'; });
+      setTimeout(() => { state = info.newState.slice(); renderAll(); }, 200);
+      setTimeout(() => {
+        affected.forEach(a => {
+          const el = boxes[a.i];
+          if (el) el.classList.remove('anim');
+          const arr = document.getElementById('arrow-' + a.i);
+          if (arr) arr.textContent = '⟳';
+        });
+      }, 420);
+    }
+
+    function handleClickBox(col) { animateAndApply(col); }
+
+    function isWin(st) { return st.every(v => v === st[0]); }
+
+    function solveBFS(init) {
+      const startKey = init.join(',');
+      if (isWin(init)) return { path: [], states: [init.slice()] };
+      const q = [init];
+      const visited = new Set([startKey]);
+      const parent = new Map();
+      parent.set(startKey, null);
+      while (q.length) {
+        const cur = q.shift(); const curKey = cur.join(',');
+        for (let col = 1; col <= 4; col++) {
+          const nextInfo = shootWithAffected(cur, col);
+          const next = nextInfo.newState; const key = next.join(',');
+          if (!visited.has(key)) {
+            visited.add(key); parent.set(key, { prev: curKey, move: col });
+            if (isWin(next)) {
+              const moves = []; const states = [next.slice()]; let p = key;
+              while (parent.get(p) !== null) {
+                const info = parent.get(p);
+                moves.push(info.move);
+                const prevStateArr = info.prev.split(',').map(x => +x);
+                states.push(prevStateArr.slice());
+                p = info.prev;
+              }
+              moves.reverse(); states.reverse();
+              return { path: moves, states: states };
+            }
+            q.push(next);
+          }
+        }
+      }
+      return null;
+    }
+
+    btnSolve.addEventListener('click', () => {
+      updateStateFromSelects();
+      const res = solveBFS(state);
+      if (!res) { solutionText.textContent = 'Không tìm thấy'; return; }
+      solvingPath = res.path;
+      solutionText.textContent = solvingPath.length ? solvingPath.join(' → ') : '(đã cùng màu)';
+      curStepEl.textContent = 0;
+      totStepEl.textContent = solvingPath.length;
+      playCursor = 0;
+    });
+
+    btnStep.addEventListener('click', () => {
+      if (!solvingPath || solvingPath.length === 0) return;
+      if (playCursor >= solvingPath.length) return;
+      const move = solvingPath[playCursor]; playCursor++;
+      curStepEl.textContent = playCursor;
+      animateAndApply(move);
+    });
+
+    btnAuto.addEventListener('click', () => {
+      if (!solvingPath || solvingPath.length === 0) return;
+      if (playing) {
+        clearInterval(playTimer); playTimer = null; playing = false; btnAuto.textContent = 'Chạy'; return;
+      }
+      playing = true; btnAuto.textContent = 'Dừng';
+      playTimer = setInterval(() => {
+        if (playCursor >= solvingPath.length) {
+          clearInterval(playTimer); playTimer = null; playing = false; btnAuto.textContent = 'Chạy'; return;
+        }
+        const mv = solvingPath[playCursor++]; curStepEl.textContent = playCursor;
+        animateAndApply(mv);
+      }, 700);
+    });
+
+    btnReset.addEventListener('click', () => {
+      initSelects(); solvingPath = []; solutionText.textContent = '—';
+      curStepEl.textContent = '0'; totStepEl.textContent = '0'; playCursor = 0;
+      if (playTimer) { clearInterval(playTimer); playTimer = null; playing = false; btnAuto.textContent = 'Chạy'; }
+    });
+
+    function init() {
+      initSelects(); makeBoxes(); renderAll();
+      selects.forEach(s => s.addEventListener('change', updateStateFromSelects));
+    }
+    init();
+  </script>
+</body>
+</html>

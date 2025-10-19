@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Tính Châu Báu Lv19 Cần Thêm (Sửa Bố Cục)</title>
+<style>
+    :root {
+        --bg-main: #ffffff;
+        --bg-card: #f9f9f9;
+        --color-text: #222;
+        --color-highlight: #0078d7;
+        --color-success: #2e7d32;
+        --color-info: #1565c0;
+        --color-button: #4CAF50;
+        --color-button-hover: #45a049;
+    }
+
+    body {
+        font-family: Arial, sans-serif;
+        background-color: var(--bg-main);
+        color: var(--color-text);
+        margin: 0;
+        padding: 11px;
+        text-align: center;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        min-height: 100vh;
+    }
+
+    html, body {
+        overflow: hidden;
+    }
+
+    .container {
+        width: 100%;
+        max-width: 900px;
+        padding: 20px;
+        background-color: var(--bg-card);
+        border-radius: 12px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    h2 { 
+        color: var(--color-highlight);
+        margin-bottom: 25px; 
+        font-size: 1.8em;
+        border-bottom: 2px solid var(--color-highlight);
+        padding-bottom: 5px;
+        display: inline-block;
+    }
+    
+    .row-group {
+        margin-bottom: 20px;
+        padding: 15px;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        background-color: #ffffff;
+    }
+
+    .row-title { 
+        color: var(--color-info);
+        font-weight: bold; 
+        margin-bottom: 10px; 
+        font-size: 1.1em;
+        text-transform: uppercase;
+    }
+    
+    table { 
+        margin: 0 auto; 
+        border-collapse: separate; 
+        border-spacing: 5px;
+        width: auto;
+    }
+    
+    td { padding: 0; }
+    
+    select {
+        padding: 8px 22px;
+        border-radius: 6px;
+        border: 1px solid #bbb;
+        background-color: #fff;
+        color: #000;
+        font-size: 13px;
+        cursor: pointer;
+        outline: none;
+        min-width: 80px;
+        text-align: center;
+        -webkit-appearance: none;
+        -moz-appearance: none;
+        appearance: none;
+        background-image: url('data:image/svg+xml;utf8,<svg fill="%230078d7" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18px" height="18px"><path d="M7 10l5 5 5-5z"/></svg>');
+        background-repeat: no-repeat;
+        background-position: right 8px center;
+    }
+    
+    button {
+        background-color: var(--color-button);
+        border: none;
+        color: #fff;
+        font-weight: 700;
+        padding: 12px 30px;
+        border-radius: 25px;
+        cursor: pointer;
+        transition: 0.3s transform, 0.3s background-color;
+        text-transform: uppercase;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+    
+    button:hover { 
+        background-color: var(--color-button-hover); 
+        transform: translateY(-2px);
+    }
+
+    .action-row {
+        margin-top: 30px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 20px;
+        flex-wrap: wrap;
+    }
+
+    .action-row #botTarget {
+        min-width: 150px;
+    }
+
+    .action-row label {
+        color: var(--color-text);
+        font-weight: normal;
+        margin-right: 0;
+    }
+
+    #result {
+        font-size: 16px;
+        margin-top: 30px;
+        color: var(--color-text);
+        text-align: left;
+        display: inline-block;
+        background: #fff;
+        padding: 20px;
+        border-radius: 10px;
+        border: 1px solid #ccc;
+        line-height: 1.8;
+        min-width: 350px;
+    }
+    
+    #result b {
+        color: var(--color-success);
+        font-size: 1.1em;
+    }
+
+    #result .row-summary {
+        font-family: 'Courier New', monospace;
+        white-space: pre;
+    }
+</style>
+
+</head>
+<body>
+<div class="container">
+    <div class="row-group">
+         <table>
+        <tr>
+            <td><select id="top1"></select></td>
+            <td><select id="top2"></select></td>
+            <td><select id="top3"></select></td>
+            <td><select id="top4"></select></td>
+            <td><select id="top5"></select></td>
+            <td><select id="top6"></select></td>
+            <td><select id="top7"></select></td>
+            <td><select id="top8"></select></td>
+        </tr>
+        </table>
+    </div>
+
+    <div class="row-group">
+        <table>
+        <tr>
+            <td><select id="mid1"></select></td>
+            <td><select id="mid2"></select></td>
+            <td><select id="mid3"></select></td>
+        </tr>
+        </table>
+    </div>
+
+    <div class="row-group">
+        <table>
+        <tr>
+            <td><select id="bot1"></select></td>
+            <td><select id="bot2"></select></td>
+            <td><select id="bot3"></select></td>
+            <td><select id="bot4"></select></td>
+            <td><select id="bot5"></select></td>
+            <td><select id="bot6"></select></td>
+        </tr>
+        </table>
+    </div>
+    
+    <div class="action-row">
+        <label>MỤC TIÊU HÀNG DƯỚI:</label>
+        <select id="botTarget">
+            <option value="11">Lv19 (2)</option>
+            <option value="15">Lv21 (2)</option>
+        </select>
+        <button onclick="tinhChauBau()">Tính</button>
+        <button onclick="datLaiMacDinh()">Reset</button>
+    </div>
+    <div id="result"></div>
+</div>
+
+<script>
+const levels = [
+    "Lv15","Lv16","Lv17","Lv18",
+    "Lv19","Lv20","Lv21","Lv19 (2)","Lv21 (2)"
+];
+
+const macDinh = {
+    top1: "Lv21", top2: "Lv21", top3: "Lv20", top4: "Lv19",
+    top5: "Lv19", top6: "Lv19", top7: "Lv19", top8: "Lv19",
+    mid1: "Lv16", mid2: "Lv19", mid3: "Lv16",
+    bot1: "Lv19", bot2: "Lv19", bot3: "Lv16",
+    bot4: "Lv16", bot5: "Lv16", bot6: "Lv16"
+};
+
+function taoSelectOptions() {
+    const selects = document.querySelectorAll("select");
+    selects.forEach(sel => {
+        if (sel.id === "botTarget") return;
+        levels.forEach(lv => {
+            const opt = document.createElement("option");
+            opt.value = lv;
+            opt.textContent = lv;
+            if (macDinh[sel.id] === lv) opt.selected = true;
+            sel.appendChild(opt);
+        });
+    });
+}
+taoSelectOptions();
+
+function giaTriLv19(lv) {
+    switch (lv) {
+        case "Lv19": return 1;
+        case "Lv20": return 3;
+        case "Lv21": return 5;
+        case "Lv19 (2)": return 11;
+        case "Lv21 (2)": return 15;
+        default: return 0;
+    }
+}
+
+function tinhChauBau() {
+    const botTarget = parseInt(document.getElementById("botTarget").value);
+
+    const rows = {
+        top: { ids: ["top1","top2","top3","top4","top5","top6","top7","top8"], max: 15 },
+        mid: { ids: ["mid1","mid2","mid3"], max: 5 },
+        bot: { ids: ["bot1","bot2","bot3","bot4","bot5","bot6"], max: botTarget }
+    };
+
+    let tongThieu = 0;
+    let html = "";
+    const results = [];
+
+    for (const [key, group] of Object.entries(rows)) {
+        let hangThieu = 0;
+        
+        group.ids.forEach(id => {
+            const val = document.getElementById(id).value;
+            const hienCo = giaTriLv19(val);
+            const thieu = Math.max(group.max - hienCo, 0); 
+            hangThieu += thieu;
+         });
+
+        const hangThieuLamTron = Math.ceil(hangThieu);
+        tongThieu += hangThieuLamTron;
+        results.push(`&nbsp; &nbsp;Cần: <b>${hangThieuLamTron}</b> viên LV19`);
+    }
+
+    html = results.join('');
+html += `<br><div style="text-align:center">✨ <b>TỔNG CỘNG CẦN THÊM ${tongThieu} VIÊN LV19</b> ✨</div>`;
+    document.getElementById("result").innerHTML = `<div class="row-summary">${html}</div>`;
+}
+
+// --- Hàm Đặt Lại Mặc Định ---
+function datLaiMacDinh() {
+    for (const [id, value] of Object.entries(macDinh)) {
+        const sel = document.getElementById(id);
+        if (sel) sel.value = value;
+    }
+    document.getElementById("botTarget").value = "11";
+    document.getElementById("result").innerHTML = "";
+}
+</script>
+
+</body>
+</html>

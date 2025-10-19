@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Tính EXP</title>
+    <style>
+body {
+    background: radial-gradient(circle at top, #ffffff, #f0f0f0);
+    color: #222;
+    font-family: 'Segoe UI', Arial, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 100vh;
+    padding: 20px;
+}
+
+/* Hộp chính */
+.box {
+    background: #fff;
+    padding: 24px;
+    border-radius: 16px;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+    max-width: 420px;
+    width: 100%;
+    border: 1px solid #ccc;
+    text-align: left;
+    margin-top: 40px;
+    transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.box:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.25);
+}
+
+/* Nhóm input */
+.inline-group {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.inline-group label {
+    font-weight: bold;
+    color: #1976d2; /* xanh lam nhẹ */
+    font-size: 0.9em;
+    margin-right: 5px;
+}
+
+/* Input & select */
+.inline-group select,
+.inline-group input {
+    padding: 7px 12px;
+    border-radius: 20px;
+    border: 1px solid #aaa;
+    background: #f8f8f8;
+    color: #000;
+    font-size: 0.9em;
+    min-width: 70px;
+    max-width: 100px;
+    flex: none;
+    transition: 0.3s;
+}
+
+.inline-group select:focus,
+.inline-group input:focus {
+    outline: none;
+    border-color: #2196f3;
+    box-shadow: 0 0 10px rgba(33, 150, 243, 0.4);
+}
+
+ 
+/* Button gradient */
+button {
+    width: 100%;
+    padding: 12px;
+    margin-top: 20px;
+    background: linear-gradient(135deg, #2196f3, #42a5f5);
+    color: #fff;
+    border: none;
+    border-radius: 25px;
+    font-size: 1.05em;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+button:hover {
+    background: linear-gradient(135deg, #42a5f5, #64b5f6);
+    transform: translateY(-2px);
+}
+
+/* Kết quả */
+.result {
+    margin-top: 22px;
+    padding: 18px;
+    background: #f7f9fb;
+    border-radius: 12px;
+    border-left: 6px solid #2196f3;
+    font-size: 1.05em;
+    white-space: pre-line;
+    line-height: 1.6;
+    color: #222;
+}
+
+.result b {
+    color: #e65100; /* cam nổi bật cho số */
+}
+</style>
+
+</head>
+<body>
+    <div class="box">
+ 
+        <div class="inline-group">
+            <label for="currentLevel">Từ</label>
+            <select id="currentLevel">
+                <option value="6">LV6</option>
+                <option value="7">LV7</option>
+                <option value="8">LV8</option>
+                <option value="9">LV9</option>
+            </select>
+            
+            <label for="currentExp">EXP</label>
+            <input type="number" id="currentExp" placeholder="Nhập EXP">
+
+            <label for="targetLevel">Đến</label>
+            <select id="targetLevel">
+                <option value="7">LV7</option>
+                <option value="8">LV8</option>
+                 <option value="9">LV9</option>
+                  <option value="10">LV10</option>
+            </select>
+        </div>
+
+        <button onclick="calcExp()">Tính</button>
+
+        <div class="result" id="result"></div>
+    </div>
+
+    <script>
+        const expTable = {
+            5: 1331200,
+            6: 5324800,
+            7: 21299200,
+            8: 21299200 * 4,
+            9: 21299200 * 16,
+            10: 21299200 * 64
+        };
+
+        function calcExp() {
+            const curLv = parseInt(document.getElementById('currentLevel').value);
+            const targetLv = parseInt(document.getElementById('targetLevel').value);
+            let curExpInput = parseInt(document.getElementById('currentExp').value) || 0;
+
+            if (targetLv <= curLv) {
+                document.getElementById('result').innerHTML = "<b>Lỗi:</b> Level mục tiêu phải lớn hơn level hiện tại.";
+                return;
+            }
+
+            let curExp = (curExpInput === 0) ? expTable[curLv] : curExpInput;
+
+            let targetExp = expTable[targetLv];
+            if (curExp >= targetExp) {
+                document.getElementById('result').innerHTML = "Bạn đã đủ EXP cho level mục tiêu!";
+                return;
+            }
+
+            let needExp = targetExp - curExp;
+            let gems = Math.ceil(needExp / 500);
+
+            document.getElementById('result').innerHTML = `
+                EXP Level ${curLv}: <b>${curExp.toLocaleString()}</b>
+                EXP Level ${targetLv}: <b>${targetExp.toLocaleString()}</b>
+                Cần Thêm: <b>${needExp.toLocaleString()}</b> EXP
+                Cần Ngọc: <b>${gems}</b>
+            `;
+        }
+    </script>
+</body>
+</html>

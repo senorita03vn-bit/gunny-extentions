@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Sự kiện</title>
+<style>
+body { 
+    margin: 0; 
+    font-family: Arial, sans-serif; 
+    background: #ffffff; 
+    color: #222; 
+    padding: 20px; 
+}
+h2 { 
+    color: #d32f2f; 
+    text-align: center; 
+    margin-bottom: 10px; 
+}
+#currentDate, #currentViewedDate, #todaySummary { 
+    text-align: center; 
+    font-size: 1.05em; 
+    margin-bottom: 10px; 
+}
+#currentDate { color: #444; }
+#currentViewedDate { color: #ff9800; }
+#todaySummary { color: #1976d2; }
+
+.events-grid { 
+    display: grid; 
+    grid-template-columns: repeat(4, 1fr); 
+    gap: 10px; 
+    max-width: 1000px; 
+    margin: auto; 
+}
+.event-card { 
+    background: #f8f9fa; 
+    padding: 12px; 
+    border-radius: 10px; 
+    text-align: center; 
+    box-shadow: 0 2px 6px rgba(0,0,0,0.1); 
+    opacity: 1; 
+    transition: all 0.3s ease;
+    position: relative; 
+    border: 1px solid #e0e0e0;
+}
+.event-card:hover { 
+    transform: translateY(-4px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    background: #fff;
+}
+.event-card h3 { 
+    color: #1565c0; 
+    margin-bottom: 5px; 
+}
+.event-card p { 
+    font-size: 0.9em; 
+    color: #333; 
+    margin: 2px 0; 
+}
+
+.navigation-buttons { 
+    text-align: center; 
+    margin-top: 10px; 
+}
+.navigation-buttons button { 
+    padding: 8px 16px; 
+    border: none; 
+    border-radius: 8px; 
+    background: #1976d2; 
+    color: #fff; 
+    cursor: pointer; 
+    margin: 0 5px; 
+    transition: all 0.3s ease;
+}
+.navigation-buttons button:hover { 
+    background: #0d47a1; 
+    transform: scale(1.05);
+}
+.navigation-buttons button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* Tooltip sáng */
+.tooltip {
+    visibility: hidden;
+    opacity: 0;
+    width: 220px;
+    background-color: #fff;
+    color: #333;
+    text-align: left;
+    border-radius: 6px;
+    padding: 10px;
+    position: absolute;
+    z-index: 99999;
+    bottom: 120%;
+    left: 50%;
+    margin-left: -110px;
+    transition: opacity 0.3s;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.2);
+    border: 1px solid #ddd;
+}
+.tooltip::after {
+    content: "";
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    margin-left: -5px;
+    border-width: 5px;
+    border-style: solid;
+    border-color: #fff transparent transparent transparent;
+}
+.task-item:hover .tooltip {
+    visibility: visible;
+    opacity: 1;
+}
+.tooltip-list {
+    list-style-type: none;
+    padding: 0;
+    margin: 0;
+    font-size: 0.9rem;
+}
+.tooltip-list li {
+    padding: 4px 0;
+    border-bottom: 1px dashed #ccc;
+}
+.tooltip-list li:last-child {
+    border-bottom: none;
+}
+
+/* Tooltip nổi bật */
+.event-card {
+    position: relative;
+    overflow: visible;
+    z-index: 1;
+}
+.event-card:hover {
+    z-index: 999;
+}
+</style>
+
+</head>
+<body>
+<div id="currentDate"></div>
+<div id="currentViewedDate"></div>
+<div id="todaySummary"></div>
+<div class="navigation-buttons">
+  <button onclick="changeDay(-1)" id="prevDayBtn">Ngày Trước</button>
+  <button onclick="goToToday()" id="todayBtn">Hôm Nay</button>
+  <button onclick="changeDay(1)" id="nextDayBtn">Ngày Sau</button>
+  <p> </p>
+</div>
+
+<div class="events-grid" id="eventsGrid"></div>
+ 
+<script>
+    
+// Phó Bản Nguyên Tố
+const elementalDungeon = {
+    name: "Phó Bản Nguyên Tố",
+    type: "weekly-daily",
+    description: "Phó bản thay đổi mỗi ngày",
+    days:[0,1,2,3,4,5,6],
+    times:[{start:"00:00", end:"23:59"}],
+    getDailyContent: function(day){
+        const contentMap = {
+            0: "Bộ Lạc + Phế Tích",
+            1: "Kiến + Pháo Đài",
+            2: "Gà Con + Đấu Trường Gà",
+            3: "Phế Tích + Đấu Trường Gà",
+            4: "Bộ Lạc + Pháo Đài",
+            5: "Kiến + Rồng",
+            6: "Gà Con + Rồng"
+        };
+        return contentMap[day] || "";
+    },
+    tooltip: [
+          
+            "Thứ 2: Kiến + Pháo Đài",
+            "Thứ 3: Gà Con + Đấu Trường",
+            "Thứ 4: Phế Tích + Đấu Trường",
+            "Thứ 5: Bộ Lạc + Pháo Đài",
+            "Thứ 6: Kiến + Rồng",
+            "Thứ 7: Gà Con + Rồng",
+            "Chủ Nhật: Bộ Lạc + Phế Tích",
+    ]
+};
+
+// Phó Bản Cốt Truyện
+const storyDungeon = {
+    name: "Càn Quét Cốt Truyện",
+    type: "4week-cycle",
+    description: "Luân phiên 4 tuần (reset Thứ 2)",
+    days:[0,1,2,3,4,5,6],
+    times:[{start:"00:00", end:"23:59"}],
+    getWeeklyContent: function(date){
+        const baseMonday = new Date(2025, 8, 8); 
+        const dayStart = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+        const diffMs = dayStart - baseMonday;
+        const weekOffset = Math.floor(diffMs / (7*24*60*60*1000));
+        const cycle = ["Chương 2 - Gà Con", "Chương 3 - Vua Gà", "Chương 4 - Tà Thần", "Chương 1 - Kiến Ma"];
+        const index = ((weekOffset % 4) + 4) % 4;
+        return cycle[index];
+    },
+    tooltip: [
+        "Rớt: Điểm, Mảnh Linh Lực",
+        "Reset: Thứ 2"
+    ]
+};
+
+// gửi xu
+const deposits = [
+    { 
+        name: "Gửi",
+        isBankDeposit: true,
+        depositAmount: 20000,
+        startDate: '2025-09-30',
+        termDays: 150,
+        tooltip: [
+            "150 Ngày: 18000 Xu Khóa",
+            "Rút Sớm: 12 Xu Khóa/Ngày"
+        ]
+    },
+];
+
+// Danh sách sự kiện
+const events = [
+    { 
+        name: "Đua Xe Gà", type: "weekly", description: "Thứ 5 Đến Chủ Nhật", days:[4,5,6,0],
+        tooltip: [
+            "TOP 1: Mảnh Tượng x10, Ngọc Thú LV1 x12, Vé Vật Tổ x300",
+            "TOP 2: Mảnh Tượng x8, Ngọc Thú LV1 x10",
+            "TOP 3: Mảnh Tượng x6, Ngọc Thú LV1 x8",
+            "TOP 4: Mảnh Tượng x4, Ngọc Thú LV1 x6"
+        ]
+    },
+        { 
+        name: "Thám Hiểm Lục Địa", type: "weekly", description: "Mỗi ngày", days:[4,5,6,0,1,2,3],
+        tooltip: [
+            "18:00 - 22:00: Nhận 10 Lượt"
+        ]
+    },
+    {  name: "Ghép Cặp", type: "weekly", description: "Thứ 5, Thứ 6, Thứ 7", days:[4,5,6],
+        tooltip: [
+              "Nhận Châu Báu LV15"
+        ]
+    },
+    { 
+        name: "Giảm Giá Vật Tổ", type: "weekly", description: "Thứ 2, Thứ 3", days:[1,2],
+        tooltip: ["LV 1X Giảm 30%"]
+    },
+    { 
+        name: "Cứu Viện", type: "weekly", description: "Thứ 5, Thứ 6", days:[4,5],
+        tooltip: [
+            "Ải 1: Nước Tu LV2 X6-10-16, Chiến Hồn Đơn X60-80-100",
+            "Ải 2: Nước Tu LV2 X8-12-18, Chiến Hồn Đơn X70-90-110",
+            "Ải 3: Nước Thuộc Tính Cấp 2 LV2 X10-14-20, Chiến Hồn Đơn X80-100-120",
+            "Ải 4: Nước Thuộc Tính Cấp 2 LV2 X12-16-22, Chiến Hồn Đơn X90-110-130",
+            "Ải 5: Nước Nguyên Tố Cấp 2 LV2 X14-18-24, Chiến Hồn Đơn X100-120-140",
+            "Ải 6: Nước Nguyên Tố Cấp 2 LV2 X16-20-26, Chiến Hồn Đơn X110-130-150",
+        ]
+    },
+    { 
+        name: "Đấu Đội", type: "weekly", description: "Thứ 7, Chủ Nhật", days:[6,0], 
+        times:[{ start: "09:00", end: "11:00" },{ start: "14:00", end: "16:00" },{ start: "19:00", end: "21:00" }],
+        tooltip: [
+            "09:00 - 11:00;",
+            "14:00 - 16:00; 19:00 - 21:00",
+            "Đấu Đội: Thua 20, Thắng 60",
+            "Phó Bản: Max 350, 10/Ván"
+        ]
+    },
+    
+    { 
+        name: "Trường Học Gà", type: "weekly", description: "Thứ 3, 5, 7, Chủ Nhật", days:[2,4,6,0], 
+        times:[{ start:"19:30", end:"20:00"}],
+        tooltip: ["Vật Tế Thấp X100, Da Thú X30, Nước Thuộc Tính Cấp 2 LV1 X15"]
+    },
+    { 
+        name: "Lôi Đài", type: "weekly", description: "Thứ 3, 5, 7, Chủ Nhật", days:[2,4,6,0], 
+        times:[{start:"20:00", end:"21:00"}],
+        tooltip: ["5 Lần: Cỏ Vàng X1000, Nến X10, Nước Nguyên Tố LV1 X40, Sổ X2 "]
+    },
+    { 
+        name: "Boss Guild", type: "weekly", description: "Thứ 2, Thứ 3", days:[1,2], 
+        times:[{start:"20:00",end:"21:00"}],
+        tooltip: []
+    },
+    { 
+        name: "Tranh Bá Guild", type: "weekly", description: "Thứ 7, Chủ Nhật", days:[6,0], 
+        times:[{start:"20:30",end:"21:30"}],
+        tooltip: [
+            "Thứ 7: 100 Điểm"
+        ]
+    },
+    { 
+        name: "Đấu Trường Không Gian", type: "weekly", description: "Mỗi ngày", days:[0,1,2,3,4,5,6], 
+        times:[{ start: "08:00", end: "10:00" },{ start: "17:00", end: "19:00" },{ start: "21:00", end: "22:00" }],
+        tooltip: [
+            "Kill 1: Quả Hồn Sơ X20, Mã Não X1, Đá Ma Ngọc X100, Mảnh Chiến Kỹ X15, Vé Vật Tổ X200, 50 Hoạt Bát, 50 Xu Khóa, Sổ Thám Hiểm Đồng"
+        ]
+    },
+    { 
+        name: "Đấu Đỉnh Cao", type: "weekly", description: "Mỗi Ngày", days:[0,1,2,3,4,5,6], 
+        times:[{ start: "12:00", end: "13:00" },{ start: "18:00", end: "19:00" }],
+        tooltip: [
+            "Trưa: 12:00 - 13:00",
+            "Tối: 18:00 - 19:00",
+        ]
+    },
+    { 
+        name: "Trợ Uy Guild", type: "weekly", description: "Chủ Nhật", days:[0], 
+        times:[{ start: "10:00", end: "20:00" }],
+        tooltip: [
+            "18:00 - 18:59: Dự Đoán",
+            "50: Ngọc X15, Phí Thủy X5",
+            "150: Ngọc X65, Phí Thủy X20",
+            "300: Ngọc X155, Phí Thủy X50",
+            "1000: Ngọc X350, Phí Thủy X200",
+            "50000 Guild: Ngọc EXP X630, Đá Khắc X750, Thẻ 10/7, Loa",
+        ]
+    },
+    { 
+        name: "Diễn Võ", type: "weekly", description: "Mỗi Ngày", days:[0,1,2,3,4,5,6], 
+        times:[{ start: "11:00", end: "12:00" },{ start: "21:30", end: "22:30" }],
+        tooltip: [
+            "Thắng 1: Đá Luyện Hóa X5, Hắc Diệu X5, Đá Biến Đổi X3, Đá Ấn Linh Hồn X30, Kết Tinh X2, Thuốc Tuyệt Cảnh X10, Túi Đá Thánh X3, 100 Xu Khóa",
+            "Trưa 11:00 - 12:00: Có Tool",
+            "Tối 21:30 - 22:30: Không Tool"
+        ]
+    },
+        { 
+        name: "Nhận Rương Thời Gian", type: "weekly", description: "Mỗi Ngày", days:[0,1,2,3,4,5,6],
+        tooltip: [
+            "Nhận 110 Đá Cường Hóa, 5 HT5",
+            "5 Phút: Đá Cường Hóa X10, Rương Cấp 1 ",
+            "10 Phút: Đá Cường Hóa X15, Rương Cấp 2 ",
+            "15 Phút: Đá Cường Hóa X20, Rương Cấp 3, HT4 X2 ",
+            "20 Phút: Đá Cường Hóa X30, Rương Cấp 4, HT5 X2 ",
+            "30 Phút: Đá Cường Hóa X25, Rương Cấp 5, HT5 X3, CBTT X1 "
+        ]
+    },
+    { 
+        name: "Chiêm Tinh, Nông Trại", type: "weekly", description: "Mỗi Ngày", days:[0,1,2,3,4,5,6],
+        tooltip: [
+              "Nuôi Thú, Nuôi Cá, Ủy Thác",
+              "Chiêm Tinh, Treo Thưởng, Guild",
+        ]
+    },
+
+    // 2 tuần 1 lần
+    { 
+        name: "Tăng Cấp Level", type: "biweekly-group1", description: "Cả Tuần", days:[0,1,2,3,4,5,6],
+        tooltip: [  
+            "Miếu Thần LV 2-4-6-8-10: Vé Vật Tổ, Đá, Vật Tế Cao ",
+            "Thú Cưỡi LV 1-5-9: Thuốc Thú, Linh Châu Kỹ Năng, Thẻ Ngày Phụ Kiện Thú"
+        ]   
+    },
+    { 
+        name: "Kho Báu Tuần", type: "biweekly-group1", description: "Cả Tuần", days:[0,1,2,3,4,5,6],
+        tooltip: [
+            "1 Lần: Đá Huyền Thú X50,  Ngọc Thú LV1 x10, Hộp Hồn Vừa X10",
+            "2 Lần: Đá Huyền Thú X100,  Ngọc Thú LV1 x10, Hộp Hồn Vừa X30",
+            "3 Lần: Đá Huyền Thú X150,  Ngọc Thú LV1 x10, Hộp Hồn Vừa X50"]
+    },
+       { 
+        name: "Kho Báu Hắc Ám", type: "biweekly-group2", description: "Cả Tuần", days:[0,1,2,3,4,5,6],
+        tooltip: [
+            "Quay 10 Lượt",
+            "Đổi Xe Không Gian",
+            "Đối Pet 4*"       
+    ]
+    },
+    { 
+        name: "Bảo Vệ Đậu Ma", type: "biweekly-group1", description: "Cả Tuần", days:[0,1,2,3,4,5,6], 
+        times:[{start:"10:00", end:"23:59"}],
+        tooltip: [
+            "21 Ải: Rương Tùy Chọn Đồng",
+            "35 Ải: Rương Tùy Chọn Bạc",
+            "56 Ải: Rương Tùy Chọn Vàng, Danh Hiệu 15-10-15-10/30"
+        ]
+    },
+    { 
+        name: "Gà Tìm Lối Thoát", type: "biweekly-group2", description: "Cả Tuần", days:[4,5,6,0], 
+        times:[{start:"09:00", end:"21:00"}],
+        tooltip: [
+            "Ải Đơn: Ngọc EXP x20, Nước Nguyên Tố LV1 x40",
+            "Ải Nhóm: Ngọc EXP x100, Nước Nguyên Tố LV1 x100, Linh Hồn Pet x10",
+            "3 lần: Thuốc Thú x50, Ngọc Thú LV1 x25",
+            "5 lần: Thuốc Thú x50, Ngọc Thú LV1 x25",
+            "10 lần: Thuốc Thú x100, Ngọc Thú LV1 x75, Ngẫu Nhiên (Đá Linh Hồn x100, Châu Báu Chúc Phúc Thuộc Tính x1)",
+            "Tham gia: Ngọc Thú LV1 x100, Nước Nguyên Tố Cấp 2 x20",
+        ]
+    },
+    { 
+        name: "Bói Thẻ", type: "biweekly-group1", description: "Cả Tuần", days:[0,1,2,3,4,5,6],
+        tooltip: []
+    },
+    { 
+        name: "Sử Dụng Vật Phẩm", type: "biweekly-group2",description: "Cả Tuần", days:[0,1,2,3,4,5,6],
+        tooltip: [
+            "1500 Vật Tế Cao = Hoàn 300",
+            "1500 Thuốc Thú = Hoàn 300"
+        ]
+    },
+    { 
+        name: "X16 xu khóa", type: "monthly", description: "Thứ 2, 3, 4", days:[1,2,3],
+        tooltip: ["Thứ 2, Thứ 2, Thứ 4 Cuối Cùng Của Tháng",
+                 "960 Items, 1600 Ngọc EXP, 16000 Xu Khóa"
+                 ]
+    }
+];
+
+events.push(elementalDungeon);
+events.push(storyDungeon);
+
+let currentDateOffset = 0;
+const firstThursday = new Date(2025, 8, 11);
+
+// kiểm tra sự kiện 2 tuần
+function isBiweeklyEventToday(ev, today){
+    const dayStart = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+    const diffMs = dayStart - firstThursday;
+    const weekOffset = Math.floor(diffMs / (7*24*60*60*1000));
+
+    let groupStart;
+    if(ev.type==="biweekly-group1") {
+        groupStart = new Date(firstThursday.getTime() + 2*7*24*60*60*1000* Math.floor(weekOffset/2));
+    } else if(ev.type==="biweekly-group2") {
+        groupStart = new Date(firstThursday.getTime() + 7*24*60*60*1000 + 2*7*24*60*60*1000* Math.floor(weekOffset/2));
+    } else return false;
+
+    let groupEnd = new Date(groupStart.getTime());
+    groupEnd.setDate(groupEnd.getDate()+6); 
+    return dayStart>=groupStart && dayStart<=groupEnd;
+}
+
+// Lấy sự kiện hôm nay
+function getEventsForDate(date){
+    const currentDay = date.getDay();
+    let todayEvents = [];
+    events.forEach(ev=>{
+        let show=false;
+        if(ev.type==="weekly") {
+            show = ev.days.includes(currentDay);
+        }
+        else if(ev.type==="biweekly-group1" || ev.type==="biweekly-group2") {
+            show = isBiweeklyEventToday(ev, date) && ev.days.includes(currentDay);
+        }
+        else if(ev.type==="monthly"){
+            const year = date.getFullYear();
+            const month = date.getMonth();
+            const lastDay = new Date(year, month+1, 0);
+            let lastMonday = new Date(lastDay);
+            while(lastMonday.getDay()!==1) lastMonday.setDate(lastMonday.getDate()-1);
+            const eventDays = [new Date(lastMonday), new Date(lastMonday), new Date(lastMonday)];
+            eventDays[1].setDate(eventDays[0].getDate()+1);
+            eventDays[2].setDate(eventDays[0].getDate()+2);
+            show = eventDays.some(d => d.toDateString() === date.toDateString());
+        }
+        else if(ev.type==="weekly-daily" && ev.getDailyContent) {
+            show=true;
+        }
+        else if(ev.type==="4week-cycle" && ev.getWeeklyContent) {
+            show=true;
+        }
+        if(show) todayEvents.push(ev);
+    });
+    return todayEvents;
+}
+
+// Render sự kiện
+function renderEvents(currentDate){
+    const todayBtn = document.getElementById('todayBtn');
+    if(currentDateOffset === 0) todayBtn.disabled = true; else todayBtn.disabled = false;
+
+    const eventsGrid = document.getElementById('eventsGrid');
+    const todaySummary = document.getElementById('todaySummary');
+    eventsGrid.innerHTML='';
+    const now = new Date();
+
+    const todaysEvents = getEventsForDate(currentDate);
+    const allEvents = [...deposits, ...todaysEvents];
+    if(todaysEvents.length===0) todaySummary.textContent="Hôm nay không có sự kiện nào";
+    else todaySummary.textContent="";
+
+    let displayEvents = [];
+    allEvents.forEach(ev=>{
+        if (ev.isBankDeposit) {
+            const { depositAmount, startDate, termDays } = ev;
+            const start = new Date(startDate);
+            const timeDiff = currentDate.getTime() - start.getTime();
+            const daysPassed = Math.floor(timeDiff / (1000 * 60 * 60 * 24));
+
+            let rate = 0;
+            let discount = 0;
+
+            if (termDays === 30) { rate = 0.0025; discount = 0.6; }
+            else if (termDays === 90) { rate = 0.004; discount = 0.8; }
+            else if (termDays === 150) { rate = 0.006; discount = 0.9; }
+
+            let finalInterest = 0;
+            if (termDays === 0) { 
+                rate = 0.0015;
+                finalInterest = (depositAmount * rate * daysPassed);
+            } else {
+                const matureDate = new Date(start);
+                matureDate.setDate(start.getDate() + termDays);
+                if (currentDate.toDateString() === matureDate.toDateString()) {
+                    finalInterest = (depositAmount * rate * termDays);
+                } else if (currentDate > matureDate) {
+                    finalInterest = (depositAmount * rate * termDays);
+                } else {
+                    finalInterest = (depositAmount * rate * daysPassed) * (1 - discount);
+                }
+            }
+            displayEvents.push({ 
+                ...ev,
+                isBankDeposit: true,
+                finalInterest: finalInterest.toFixed(0),
+                daysPassed: daysPassed
+            });
+        } else {
+            let timesArray = ev.times || [{ start: "00:00", end: "23:59"}];
+            let closestTime = timesArray.find(t=>{
+                const [sh,sm]=t.start.split(":").map(Number);
+                const [eh,em]=t.end.split(":").map(Number);
+                const startDate = new Date(currentDate); startDate.setHours(sh,sm,0,0);
+                const endDate = new Date(currentDate); endDate.setHours(eh,em,59,999);
+                return endDate>=now;
+            }) || timesArray[timesArray.length-1];
+            const [sh,sm]=closestTime.start.split(":").map(Number);
+            const [eh,em]=closestTime.end.split(":").map(Number);
+            const eventStart = new Date(currentDate); eventStart.setHours(sh,sm,0,0);
+            const eventEnd = new Date(currentDate); eventEnd.setHours(eh,em,59,999);
+            displayEvents.push({ev, start:eventStart, end:eventEnd, time:closestTime});
+        }
+    });
+    
+    displayEvents.sort((a,b)=>{
+        if (a.isBankDeposit && !b.isBankDeposit) return -1;
+        if (!a.isBankDeposit && b.isBankDeposit) return 1;
+        if (a.isBankDeposit && b.isBankDeposit) return 0;
+        const aNow = (now>=a.start && now<=a.end)?0 : (now<a.start?1:2);
+        const bNow = (now>=b.start && now<=b.end)?0 : (now<b.start?1:2);
+        if(aNow!==bNow) return aNow-bNow;
+        return a.start-b.start;
+    });
+
+    displayEvents.forEach(item=>{
+        const card = document.createElement('div');
+        card.className='event-card';
+
+    if (item.isBankDeposit) {
+        let tooltipHtml = "";
+        if (item.tooltip && item.tooltip.length > 0) {
+            tooltipHtml = `
+                <div class="tooltip">
+                    <ul class="tooltip-list">
+                        ${item.tooltip.map(line => `<li>${line}</li>`).join("")}
+                    </ul>
+                </div>
+            `;
+        }
+        card.innerHTML = `
+            <div class="task-item">
+                <h3>${item.name} ${item.depositAmount.toLocaleString()} Xu</h3>
+                <p>${item.daysPassed} Ngày - Kỳ hạn: ${item.termDays > 0 ? item.termDays + ' Ngày' : 'Không Kỳ Hạn'}</p>
+                <p class="final-interest">Lãi ${item.finalInterest.toLocaleString()} Xu Khóa</p>
+                ${tooltipHtml}
+            </div>
+        `;
+
+        } else {
+            const {ev, start, end, time} = item;
+            let opacity = (now>=start && now<=end)?1:0.5;
+            let eventDescription = ev.description;
+            if(ev.type==="weekly-daily" && ev.getDailyContent) eventDescription = ev.getDailyContent(currentDate.getDay());
+            else if(ev.type==="4week-cycle" && ev.getWeeklyContent) eventDescription = ev.getWeeklyContent(currentDate);
+            
+            card.style.opacity=opacity;
+            /*&if (!(now >= start && now <= end)) {
+    card.classList.add("inactive");
+}
+*/
+
+            if(ev.tooltip && ev.tooltip.length > 0){
+                const tooltipHtml = `
+                    <div class="tooltip">
+                        <ul class="tooltip-list">
+                            ${ev.tooltip.map(line => `<li>${line}</li>`).join("")}
+                        </ul>
+                    </div>
+                `;
+                card.innerHTML=`
+                    <div class="task-item">
+                        <h3>${ev.name}</h3>
+                        <p>${eventDescription}</p>
+                        <p>${time.start} - ${time.end}</p>
+                        ${tooltipHtml}
+                    </div>
+                `;
+            } else {
+                card.innerHTML=`
+                    <div class="task-item">
+                        <h3>${ev.name}</h3>
+                        <p>${eventDescription}</p>
+                        <p>${time.start} - ${time.end}</p>
+                    </div>
+                `;
+            }
+        }
+        eventsGrid.appendChild(card);
+    });
+
+    const currentViewedDateDiv = document.getElementById('currentViewedDate');
+    currentViewedDateDiv.textContent = "Ngày đang xem: " + 
+        currentDate.toLocaleDateString('vi-VN', { 
+            weekday: 'long', 
+            year: 'numeric', 
+            month: 'long', 
+            day: 'numeric' 
+        });
+}
+
+function changeDay(d){ 
+    currentDateOffset += d; 
+    const today = new Date();
+    const newDate = new Date(today);
+    newDate.setDate(today.getDate()+currentDateOffset);
+    renderEvents(newDate); 
+}
+
+function goToToday(){ 
+    currentDateOffset=0; 
+    renderEvents(new Date()); 
+}
+
+setInterval(()=>{
+    const dateElement = document.getElementById('currentDate');
+    const now = new Date();
+    dateElement.textContent = "Đang là " + 
+        now.toLocaleString('vi-VN',{ 
+            weekday:'long', 
+            year:'numeric', 
+            month:'long', 
+            day:'numeric', 
+            hour:'2-digit', 
+            minute:'2-digit', 
+            second:'2-digit' 
+        });
+},1000);
+
+const initialDate = new Date();
+renderEvents(initialDate);
+</script>
+
+</body>
+</html>

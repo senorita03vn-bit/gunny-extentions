@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+ <link rel="stylesheet" href="darkmode.css">
+
+<style>
+body {
+  background: #f8f9fa;
+  color: #222;
+  font-family: 'Segoe UI', Arial, sans-serif;
+  padding: 20px;
+  margin: 0;
+}
+
+h1 {
+  text-align: center;
+  color: #1565c0;
+  font-size: 2.2em;
+  margin-bottom: 30px;
+  text-shadow: 0 0 8px rgba(21,101,192,0.2);
+}
+
+.container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 30px;
+  justify-content: center;
+}
+
+.card {
+  flex: 1 1 350px;
+  background: #ffffff;
+  border-radius: 16px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  padding: 30px;
+  border: 1px solid #e0e0e0;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+}
+
+/* Label & input */
+.card label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+  font-weight: 500;
+  color: #333;
+}
+
+.card label input[type="number"],
+.card label select {
+  width: 150px;
+}
+
+/* Tiêu đề nhỏ */
+h2 {
+  color: #1976d2;
+  border-bottom: 2px solid #1976d2;
+  padding-bottom: 10px;
+  margin-bottom: 20px;
+  font-size: 1.4em;
+}
+
+/* Input và select */
+input[type="number"],
+select {
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+  background: #fff;
+  color: #000;
+  width: calc(100% - 120px);
+  box-sizing: border-box;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+input[type="number"]:focus,
+select:focus {
+  border-color: #42a5f5;
+  box-shadow: 0 0 4px rgba(66,165,245,0.4);
+  outline: none;
+}
+
+/* Nút */
+button {
+  margin-top: 20px;
+  padding: 12px 24px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  background: linear-gradient(135deg, #42a5f5, #1e88e5);
+  color: #fff;
+  font-size: 1em;
+  font-weight: bold;
+  width: 100%;
+  transition: background 0.25s, transform 0.2s;
+}
+
+button:hover {
+  background: linear-gradient(135deg, #64b5f6, #2196f3);
+  transform: translateY(-2px);
+}
+
+/* Kết quả */
+.result {
+  margin-top: 20px;
+  font-size: 1.1em;
+  font-weight: bold;
+  color: #0d47a1;
+  background: #e3f2fd;
+  padding: 15px;
+  border-radius: 8px;
+  white-space: pre-line;
+  border-left: 5px solid #2196f3;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .container {
+    flex-direction: column;
+  }
+
+  .card {
+    flex: 1 1 auto;
+  }
+}
+</style>
+
+</head>
+<body>
+
+ 
+<div class="container">
+  <!-- Bên trái: tính tối đa -->
+  <div class="card">
+    <h2>Tính số lượng tối đa</h2>
+    <label>Nhập số điểm hiện có: <input type="number" id="points" value="3100000"></label>
+    <button onclick="calcMax()">Tính</button>
+    <div id="resultMax" class="result"></div>
+  </div>
+
+  <!-- Bên phải: tính mua theo chọn -->
+  <div class="card">
+    <h2>Tính điểm cần để mua</h2>
+    <div id="buyFields"></div>
+    <button onclick="calcBuy()">Tính</button>
+    <div id="resultBuy" class="result"></div>
+  </div>
+</div>
+
+<script>
+const items = {
+  vetoto: {name:"Vé Vật Tổ", cost:1500, max:40},
+  tinhhoa: {name:"Tinh Hoa", cost:14400},
+  hatgiong: {name:"Hạt Giống", cost:57600},
+  dacuonghoa: {name:"Đá Cường Hóa", cost:1500},
+  dahopthanh: {name:"Đá Hợp Thành", cost:8400},
+  mui2: {name:"Mũi Cấp 2", cost:7200},
+  thebai: {name:"Hộp Thẻ Bài", cost:1080},
+  nuoctu: {name:"Nước Tu Luyện", cost:6000},
+  dahoiphuc: {name:"Đá Hồi Phục", cost:2400},
+  linhchau: {name:"Linh Châu", cost:6500},
+  co: {name:"Cỏ Thiên Diệp", cost:6500},
+  nuocmaphap: {name:"Nước Ma Pháp", cost:11000},
+  vatte: {name:"Vật Tế Thấp", cost:4000}
+};
+
+// phần dropdown chọn item
+function makeSelect(id){
+  let html = `<label>Item ${id}: 
+    <select id="item${id}">`;
+  for (let key in items){
+    html += `<option value="${key}">${items[key].name} (${items[key].cost})</option>`;
+  }
+  html += `</select>
+    <input type="number" id="qty${id}" value="0" min="0">
+  </label>`;
+  return html;
+}
+
+// render 4 select box
+document.getElementById("buyFields").innerHTML = 
+  makeSelect(1) + makeSelect(2) + makeSelect(3) + makeSelect(4);
+
+function calcMax(){
+  const points = +document.getElementById("points").value;
+  let out = `👉 Với ${points.toLocaleString()} điểm, có thể mua tối đa:\n`;
+  for (let key in items){
+    let obj = items[key];
+    let qty = Math.floor(points / obj.cost);
+    if (obj.max) qty = Math.min(qty, obj.max);
+    out += `- ${obj.name}: ${qty.toLocaleString()}\n`;
+  }
+  document.getElementById("resultMax").innerText = out;
+}
+
+function calcBuy(){
+  let total = 0, detail="";
+  for (let i=1;i<=4;i++){
+    const key = document.getElementById("item"+i).value;
+    const qty = +document.getElementById("qty"+i).value;
+    if (qty>0){
+      const cost = items[key].cost * qty;
+      total += cost;
+      detail += `- ${items[key].name}: ${qty} món = ${cost.toLocaleString()} điểm\n`;
+    }
+  }
+  document.getElementById("resultBuy").innerText = 
+    `👉 Tổng điểm cần: ${total.toLocaleString()}\n${detail}`;
+}
+</script>
+<script src="darkmode.js"></script>
+
+</body>
+</html>

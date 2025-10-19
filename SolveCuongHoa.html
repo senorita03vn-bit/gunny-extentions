@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <title>Tính số viên cường hóa</title>
+ <style>
+body {
+  background: #f5f6fa;
+  color: #222;
+  font-family: 'Segoe UI', Arial, Helvetica, sans-serif;
+  padding: 20px;
+  margin: 0;
+}
+
+.card {
+  background: #ffffff;
+  padding: 20px 24px;
+  border-radius: 10px;
+  max-width: 500px;
+  margin: auto;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.15);
+  border: 1px solid #e0e0e0;
+}
+
+h2 {
+  margin-top: 0;
+  color: #1976d2;
+  text-align: center;
+}
+
+label {
+  display: block;
+  margin: 10px 0 6px;
+  font-weight: 600;
+  color: #333;
+}
+
+select, input {
+  padding: 8px 10px;
+  border-radius: 6px;
+  border: 1px solid #bbb;
+  background: #fff;
+  color: #000;
+  width: 100%;
+  box-sizing: border-box;
+  transition: border-color 0.25s, box-shadow 0.25s;
+}
+
+select:focus, input:focus {
+  border-color: #42a5f5;
+  box-shadow: 0 0 4px rgba(66,165,245,0.5);
+  outline: none;
+}
+
+.row {
+  display: flex;
+  gap: 12px;
+}
+
+.row > * {
+  flex: 1;
+}
+
+button {
+  margin-top: 14px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  border: none;
+  background: linear-gradient(135deg, #42a5f5, #1976d2);
+  color: #fff;
+  cursor: pointer;
+  font-weight: 600;
+  width: 100%;
+  transition: background 0.3s, transform 0.2s;
+}
+
+button:hover {
+  background: linear-gradient(135deg, #64b5f6, #1e88e5);
+  transform: translateY(-2px);
+}
+
+.result {
+  margin-top: 16px;
+  padding: 14px;
+  background: #e3f2fd;
+  border-radius: 8px;
+  color: #0d47a1;
+  font-weight: bold;
+  white-space: pre-line;
+  border-left: 5px solid #2196f3;
+}
+</style>
+
+</head>
+<body>
+  <div class="card">
+    <h2>786 viên cường hóa +12</h2>
+
+    <div class="row">
+      <div>
+        <label>Lv hiện tại</label>
+        <select id="curLv"></select>
+      </div>
+      <div>
+        <label>Lv mục tiêu</label>
+        <select id="targetLv"></select>
+      </div>
+    </div>
+
+    <label>Giá trị mỗi viên (EXP / viên)</label>
+    <input id="perStone" type="number" value="45" min="1">
+
+    <button onclick="calcStones()">Tính</button>
+
+    <div id="out" class="result" style="display:none"></div>
+  </div>
+
+<script>
+  // EXP cần để lên từng cấp (mỗi mục là EXP để từ Lv(n-1) → Lv n)
+  const expPerLevel = {
+    1: 10,
+    2: 50,
+    3: 150,
+    4: 350,
+    5: 700,
+    6: 1500,
+    7: 2300,
+    8: 3300,
+    9: 4500,
+    10: 6000,
+    11: 7500,
+    12: 9000
+  };
+
+  function fillSelects(){
+    const cur = document.getElementById("curLv");
+    const tgt = document.getElementById("targetLv");
+    for(let i=0;i<=12;i++){
+      cur.innerHTML += `<option value="${i}">Lv ${i}</option>`;
+      tgt.innerHTML += `<option value="${i}">Lv ${i}</option>`;
+    }
+    cur.value = 0;
+    tgt.value = 12;
+  }
+  fillSelects();
+
+  function format(n){ return n.toLocaleString(); }
+
+  function calcStones(){
+    const cur = parseInt(document.getElementById("curLv").value,10);
+    const tgt = parseInt(document.getElementById("targetLv").value,10);
+    const perStone = Number(document.getElementById("perStone").value);
+    const out = document.getElementById("out");
+
+    out.style.display = "none";
+    out.textContent = "";
+
+    if (isNaN(perStone) || perStone <= 0) {
+      out.style.display = "block";
+      out.textContent = "⚠️ Giá trị mỗi viên phải là số > 0.";
+      return;
+    }
+    if (tgt <= cur) {
+      out.style.display = "block";
+      out.textContent = "⚠️ Lv mục tiêu phải lớn hơn Lv hiện tại.";
+      return;
+    }
+
+    // cộng dồn exp từ cur+1 -> tgt
+    let needExp = 0;
+    for (let lv = cur + 1; lv <= tgt; lv++) {
+      needExp += expPerLevel[lv] || 0;
+    }
+
+    const stones = Math.ceil(needExp / perStone);
+
+    out.style.display = "block";
+    out.innerText =
+      `👉 Từ Lv ${cur} → Lv ${tgt}` +  ` Cần: ${format(stones)} viên`;
+    
+  }
+</script>
+</body>
+</html>

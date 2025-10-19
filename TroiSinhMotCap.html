@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="darkmode.css">
+
+    <title>Trời Sinh Một Cặp</title>
+    <style>
+        /* CSS cho giao diện */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 40px 10px;
+            background-color: #f8f9fa;
+            color: #495057;
+            display: flex;
+            justify-content: center;
+            font-size: 16px;
+        }
+
+        .container {
+            max-width: 900px;
+            width: 100%;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            padding: 30px;
+            background-color: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .left, .right {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        h1, h2 {
+            font-size: 1.8rem;
+            color: #343a40;
+            border-bottom: 2px solid #007bff;
+            padding-bottom: 5px;
+            margin-bottom: 25px;
+        }
+
+        .input-group {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        label {
+            flex-grow: 1;
+            font-weight: 500;
+            color: #6c757d;
+            white-space: nowrap;
+        }
+
+        input[type="number"] {
+            width: 100px;
+            padding: 8px 10px;
+            border-radius: 6px;
+            border: 1px solid #ced4da;
+            text-align: right;
+            font-size: 16px;
+            transition: all 0.2s ease-in-out;
+        }
+
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #007bff;
+            box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.25);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        button {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.2s ease-in-out;
+            font-size: 15px;
+        }
+
+        .calculate-btn {
+            background-color: #28a745;
+            color: #fff;
+        }
+
+        .calculate-btn:hover {
+            background-color: #218838;
+        }
+
+        .reset-btn {
+            background-color: #dc3545;
+            color: #fff;
+        }
+
+        .reset-btn:hover {
+            background-color: #c82333;
+        }
+
+        .result {
+            padding: 25px;
+            background-color: #e9f5ff;
+            border-radius: 10px;
+            border-left: 5px solid #007bff;
+            font-size: 1.1rem;
+        }
+
+        .result h3 {
+            font-size: 1.5rem;
+            color: #007bff;
+            margin-top: 0;
+            margin-bottom: 15px;
+        }
+
+        .result h4 {
+            font-size: 1.2rem;
+            color: #343a40;
+            border-bottom: 1px solid #dee2e6;
+            padding-bottom: 8px;
+            margin-top: 25px;
+            margin-bottom: 15px;
+        }
+
+        .result ul {
+            padding-left: 20px;
+            line-height: 1.8;
+            margin: 0;
+        }
+        
+        .result ul li {
+            margin-bottom: 8px;
+        }
+
+        /* Phần nhiệm vụ mới */
+        .task-section {
+            width: 100%;
+            margin-top: 40px;
+            grid-column: 1 / -1;
+        }
+        
+        .task-section h2 {
+            text-align: center;
+            font-size: 1.8rem;
+            border-bottom: 2px solid #007bff;
+            padding-bottom: 5px;
+            margin-bottom: 25px;
+        }
+
+        /* Thẻ tổng điểm mới */
+        .total-points-summary {
+            padding: 20px;
+            background-color: #d1ecf1;
+            border: 1px solid #bee5eb;
+            border-radius: 8px;
+            text-align: center;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+        .total-points-summary h3 {
+            font-size: 1.4rem;
+            color: #0c5460;
+            margin-top: 0;
+            margin-bottom: 10px;
+        }
+        .total-points-summary p {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #0c5460;
+            margin: 0;
+        }
+
+        .task-summary {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            justify-content: center;
+        }
+
+        .task-item {
+            flex: 1 1 250px;
+            padding: 15px;
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+            background-color: #f1f3f5;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+            text-align: center;
+            position: relative;
+            cursor: help;
+        }
+
+        .task-item h3 {
+            font-size: 1.1rem;
+            color: #28a745;
+            margin-top: 0;
+            margin-bottom: 10px;
+            border-bottom: 1px solid #e9ecef;
+            padding-bottom: 5px;
+        }
+
+        .task-item p {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #343a40;
+            margin: 0;
+        }
+        
+        /* CSS cho tooltip */
+        .tooltip {
+            visibility: hidden;
+            opacity: 0;
+            width: 200px;
+            background-color: #343a40;
+            color: #fff;
+            text-align: left;
+            border-radius: 6px;
+            padding: 10px;
+            position: absolute;
+            z-index: 1;
+            bottom: 120%;
+            left: 50%;
+            margin-left: -100px;
+            transition: opacity 0.3s;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+
+        .tooltip::after {
+            content: "";
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            margin-left: -5px;
+            border-width: 5px;
+            border-style: solid;
+            border-color: #343a40 transparent transparent transparent;
+        }
+
+        .task-item:hover .tooltip {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        .tooltip-list {
+            list-style-type: none;
+            padding: 0;
+            margin: 0;
+            font-size: 0.9rem;
+        }
+        .tooltip-list li {
+            padding: 4px 0;
+            border-bottom: 1px dashed #495057;
+        }
+        .tooltip-list li:last-child {
+            border-bottom: none;
+        }
+
+        .formulas-section {
+            width: 100%;
+            grid-column: 1 / -1;
+            margin-top: 40px;
+            padding: 20px;
+            background-color: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.05);
+        }
+        .formulas-section h4 {
+            font-size: 1.2rem;
+            color: #343a40;
+            border-bottom: 1px solid #dee2e6;
+            padding-bottom: 8px;
+            margin-top: 0;
+            margin-bottom: 15px;
+        }
+        .formulas-section ul {
+            padding-left: 20px;
+            line-height: 1.8;
+            margin: 0;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="left">
+            <h2>Tối Ưu EXP</h2>
+            <div class="input-group">
+                <label>Quà Ăn Vặt:</label><input type="number" id="qav" value="0">
+            </div>
+            <div class="input-group">
+                <label>Thư Tình:</label><input type="number" id="loveLetter" value="0">
+            </div>
+            <div class="input-group">
+                <label>Bó Hoa:</label><input type="number" id="bouquet" value="0">
+            </div>
+            <div class="input-group">
+                <label>Chocolate:</label><input type="number" id="choco" value="0">
+            </div>
+            <div class="input-group">
+                <label>Nhẫn:</label><input type="number" id="ring" value="0">
+            </div>
+            <div class="button-group">
+                <button class="calculate-btn" onclick="calculateEXP()">Tính</button>
+                <button class="reset-btn" onclick="resetForm()">Reset</button>
+            </div>
+        </div>
+
+        <div class="right">
+            <div class="result" id="result">
+                <h3>EXP: 0</h3>
+                <h4>Tạo:</h4>
+                <ul><li>Không có</li></ul>
+                <h4>Quà:</h4>
+                <ul><li>Không có</li></ul>
+                <h4>Còn:</h4>
+                <p>0 Quà Ăn Vặt, 0 Thư Tình, 0 Bó Hoa, 0 Chocolate, 0 Nhẫn</p>
+            </div>
+        </div>
+        
+        <div class="task-section">
+            <div class="total-points-summary">
+                <h3>Tổng Điểm</h3>
+                <p><span id="totalTaskPoints"></span></p>
+            </div>
+           
+            <div class="task-summary" id="taskSummaryContainer">
+                </div>
+        </div>
+
+        <div class="formulas-section">
+          <h4>Điểm Thưởng Thêm Theo Top (Trong 3 Ngày Cuối) </h4>
+            <ul>
+                <li>Top 10 Cá Nhân = 520 Điểm</li>
+                <li>Top 50 Cá Nhân = 330 Điểm</li>
+                <li>Top 100 Cá Nhân = 250 Điểm</li>
+                <li>Top 10 Thành Tựu = 520 Điểm</li>
+                <li>Top 50 Thành Tựu = 330 Điểm → Vật Định Tình +2 X2</li>
+                <li>Top 100 Thành Tựu = 250 Điểm → Vật Định Tình +2 X1</li>
+            </ul>
+            <p> </p>
+              <h4>Công Thức</h4>
+            <ul>
+                <li>Thư Tình = 5 Quà Ăn Vặt</li>
+                <li>Bó Hoa = 10 Quà Ăn Vặt + 2 Thư Tình</li>
+                <li>Chocolate = 15 Quà Ăn Vặt + 2 Bó Hoa</li>
+                <li>Nhẫn = 20 Quà Ăn Vặt + 15 Thư tình + 2 Chocolate</li>        
+                <li>Quà Thường (5 EXP) =  3 Quà Ăn Vặt + 1 Thư Tình</li>
+                <li>Quà Trung (50 EXP) = 10 Quà Ăn Vặt + 3 Thư Tình + 1 Chocolate</li>
+                <li>Quà Cao (250 EXP) = 1 Nhẫn + 3 Bó Hoa + 2 Chocolate</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        const tasksData = {
+            "Chiến Vợ Chồng": [{count: 1, points: 10}, {count: 5, points: 40}, {count: 8, points: 40}, {count: 10, points: 50}, {count: 15, points: 80}, {count: 18, points: 100}, {count: 22, points: 120}, {count: 28, points: 180}, {count: 33, points: 220}, {count: 38, points: 240}, {count: 99, points: 520}],
+            "Tặng Nguyên Liệu": [{count: 1, points: 10}, {count: 11, points: 20}, {count: 21, points: 30}, {count: 31, points: 40}, {count: 41, points: 110}, {count: 66, points: 70}],
+            "Nhận Quà Ăn Vặt": [{count: 1, points: 5}, {count: 11, points: 10}, {count: 21, points: 20}, {count: 31, points: 30}, {count: 41, points: 90}, {count: 66, points: 60}],
+            "Đấu Hẹn Hò": [{count: 1, points: 20}, {count: 3, points: 50}, {count: 5, points: 60}, {count: 8, points: 100}, {count: 10, points: 120}, {count: 13, points: 150}, {count: 15, points: 180}, {count: 18, points: 220}, {count: 22, points: 260}, {count: 33, points: 300}, {count: 66, points: 660}],
+            "Nhận Nguyên Liệu": [{count: 1, points: 10}, {count: 11, points: 20}, {count: 21, points: 30}, {count: 31, points: 40}, {count: 41, points: 110}, {count: 66, points: 70}],
+            "Tặng Quà Ăn Vặt": [{count: 1, points: 5}, {count: 11, points: 10}, {count: 21, points: 20}, {count: 31, points: 30}, {count: 41, points: 90}, {count: 66, points: 60}],
+            "Ghép Quà": [{count: 1, points: 5}, {count: 5, points: 30}, {count: 20, points: 100}, {count: 30, points: 150}, {count: 40, points: 200}, {count: 50, points: 250}, {count: 99, points: 520}],
+  }; 
+
+        
+        function calculateAllTaskPoints() {
+            let grandTotal = 0;
+            let htmlContent = '';
+
+            for (const taskName in tasksData) {
+                const pointsArray = tasksData[taskName];
+                const totalPoints = pointsArray.reduce((sum, current) => sum + current.points, 0);
+                grandTotal += totalPoints;
+
+                // Tạo HTML cho mỗi thẻ nhiệm vụ
+                htmlContent += `
+                    <div class="task-item">
+                        <h3>${taskName}</h3>
+                        <p> ${totalPoints} điểm</p>
+                        <div class="tooltip">
+                            <ul class="tooltip-list">
+                                ${pointsArray.map(item => `<li>${item.count} lần =  ${item.points} điểm</li>`).join('')}
+                            </ul>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            document.getElementById('totalTaskPoints').textContent = grandTotal;
+            document.getElementById('taskSummaryContainer').innerHTML = htmlContent;
+        }
+
+        // Gọi hàm khi trang web được tải
+        window.onload = calculateAllTaskPoints;
+
+        // Thuật toán Đệ quy DFS ban đầu
+        function calculateEXP() {
+            let qav = parseInt(document.getElementById("qav").value) || 0;
+            let love = parseInt(document.getElementById("loveLetter").value) || 0;
+            let bouquet = parseInt(document.getElementById("bouquet").value) || 0;
+            let choco = parseInt(document.getElementById("choco").value) || 0;
+            let ring = parseInt(document.getElementById("ring").value) || 0;
+
+            const memo = new Map();
+
+            function dfs(qav, love, bouquet, choco, ring) {
+                const key = `${qav},${love},${bouquet},${choco},${ring}`;
+                if (memo.has(key)) return memo.get(key);
+
+                let maxEXP = 0;
+                let bestCounts = {
+                    created: { love: 0, bouquet: 0, choco: 0, ring: 0 },
+                    gifted: { normal: 0, medium: 0, high: 0 }
+                };
+                let bestRemain = [qav, love, bouquet, choco, ring];
+
+                const actions = [];
+                if (ring >= 1 && bouquet >= 3 && choco >= 2) {
+                    actions.push({
+                        next: [qav, love, bouquet - 3, choco - 2, ring - 1],
+                        exp: 250,
+                        update: counts => counts.gifted.high++
+                    });
+                }
+                if (qav >= 10 && love >= 3 && choco >= 1) {
+                    actions.push({
+                        next: [qav - 10, love - 3, bouquet, choco - 1, ring],
+                        exp: 50,
+                        update: counts => counts.gifted.medium++
+                    });
+                }
+                if (qav >= 3 && love >= 1) {
+                    actions.push({
+                        next: [qav - 3, love - 1, bouquet, choco, ring],
+                        exp: 5,
+                        update: counts => counts.gifted.normal++
+                    });
+                }
+                if (qav >= 20 && love >= 15 && choco >= 2) {
+                    actions.push({
+                        next: [qav - 20, love - 15, bouquet, choco - 2, ring + 1],
+                        exp: 0,
+                        update: counts => counts.created.ring++
+                    });
+                }
+                if (qav >= 15 && bouquet >= 2) {
+                    actions.push({
+                        next: [qav - 15, love, bouquet - 2, choco + 1, ring],
+                        exp: 0,
+                        update: counts => counts.created.choco++
+                    });
+                }
+                if (qav >= 10 && love >= 2) {
+                    actions.push({
+                        next: [qav - 10, love - 2, bouquet + 1, choco, ring],
+                        exp: 0,
+                        update: counts => counts.created.bouquet++
+                    });
+                }
+                if (qav >= 5) {
+                    actions.push({
+                        next: [qav - 5, love + 1, bouquet, choco, ring],
+                        exp: 0,
+                        update: counts => counts.created.love++
+                    });
+                }
+
+                if (actions.length === 0) {
+                    memo.set(key, [0, { created: { love: 0, bouquet: 0, choco: 0, ring: 0 }, gifted: { normal: 0, medium: 0, high: 0 } }, [qav, love, bouquet, choco, ring]]);
+                    return [0, { created: { love: 0, bouquet: 0, choco: 0, ring: 0 }, gifted: { normal: 0, medium: 0, high: 0 } }, [qav, love, bouquet, choco, ring]];
+                }
+
+                for (const act of actions) {
+                    const [nextEXP, nextCounts, nextRemain] = dfs(...act.next);
+                    const totalEXP = nextEXP + act.exp;
+                    if (totalEXP > maxEXP) {
+                        maxEXP = totalEXP;
+                        bestCounts = JSON.parse(JSON.stringify(nextCounts));
+                        act.update(bestCounts);
+                        bestRemain = nextRemain;
+                    }
+                }
+
+                memo.set(key, [maxEXP, bestCounts, bestRemain]);
+                return [maxEXP, bestCounts, bestRemain];
+            }
+
+            const [exp, counts, remain] = dfs(qav, love, bouquet, choco, ring);
+
+            let resultHTML = `<h3>EXP: ${exp}</h3>`;
+            
+            resultHTML += "<h4>Tạo:</h4><ul>";
+            let createdItems = [];
+            for (const [k, v] of Object.entries(counts.created)) {
+                if (v > 0) {
+                    let name = k;
+                    if (k === "love") name = "Thư tình";
+                    else if (k === "bouquet") name = "Bó hoa";
+                    else if (k === "choco") name = "Chocolate";
+                    else if (k === "ring") name = "Nhẫn";
+                    createdItems.push(`<li>${v} ${name}</li>`);
+                }
+            }
+            if (createdItems.length === 0) {
+                resultHTML += `<li>Không có</li>`;
+            } else {
+                resultHTML += createdItems.join('');
+            }
+            resultHTML += "</ul>";
+
+            resultHTML += "<h4>Quà:</h4><ul>";
+            let giftedItems = [];
+            if (counts.gifted.high > 0) giftedItems.push(`<li>${counts.gifted.high} Quà Cao</li>`);
+            if (counts.gifted.medium > 0) giftedItems.push(`<li>${counts.gifted.medium} Quà Trung</li>`);
+            if (counts.gifted.normal > 0) giftedItems.push(`<li>${counts.gifted.normal} Quà Thường</li>`);
+            if (giftedItems.length === 0) {
+                resultHTML += `<li>Không có</li>`;
+            } else {
+                resultHTML += giftedItems.join('');
+            }
+            resultHTML += "</ul>";
+
+            const remainText = [
+                `${remain[0]} Quà Ăn Vặt`,
+                `${remain[1]} Thư Tình`,
+                `${remain[2]} Bó Hoa`,
+                `${remain[3]} Chocolate`,
+                `${remain[4]} Nhẫn`
+            ].join(", ");
+            resultHTML += "<h4>Còn:</h4>";
+            resultHTML += `<p>${remainText}</p>`;
+
+            document.getElementById("result").innerHTML = resultHTML;
+        }
+
+        function resetForm() {
+            document.getElementById("qav").value = 0;
+            document.getElementById("loveLetter").value = 0;
+            document.getElementById("bouquet").value = 0;
+            document.getElementById("choco").value = 0;
+            document.getElementById("ring").value = 0;
+            document.getElementById("result").innerHTML = `
+                <h3>EXP: 0</h3>
+                <h4>Tạo:</h4>
+                <ul><li>Không có</li></ul>
+                <h4>Quà:</h4>
+                <ul><li>Không có</li></ul>
+                <h4>Còn:</h4>
+                <p>0 Quà Ăn Vặt, 0 Thư Tình, 0 Bó Hoa, 0 Chocolate, 0 Nhẫn</p>
+            `;
+        }
+    </script>
+    <script src="darkmode.js"></script>
+
+</body>
+</html>

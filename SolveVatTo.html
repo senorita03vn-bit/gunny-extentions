@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <title>Tính Vật Tổ (có giảm giá)</title>
+<style>
+body {
+  margin: 0;
+  font-family: 'Segoe UI', Arial, sans-serif;
+  background: #fafafa;
+  color: #222;
+}
+
+.container {
+  display: flex;
+  padding: 20px;
+  gap: 20px;
+}
+
+.form-box, .stats-box {
+  flex: 1;
+  background: #ffffff;
+  padding: 20px;
+  border-radius: 10px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+  border: 1px solid #ddd;
+}
+
+h3 {
+  margin-top: 0;
+  color: #1565c0;
+}
+
+label {
+  margin-right: 8px;
+  color: #333;
+  font-weight: 600;
+}
+
+select, input {
+  padding: 6px 10px;
+  border-radius: 6px;
+  border: 1px solid #bbb;
+  background: #f9f9f9;
+  color: #000;
+  transition: 0.25s border-color, 0.25s box-shadow;
+}
+
+select:focus, input:focus {
+  border-color: #42a5f5;
+  box-shadow: 0 0 4px rgba(66,165,245,0.6);
+  outline: none;
+}
+
+button {
+  margin-top: 15px;
+  padding: 10px 18px;
+  background: linear-gradient(135deg, #42a5f5, #1976d2);
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: 0.3s;
+}
+
+button:hover {
+  background: linear-gradient(135deg, #64b5f6, #1e88e5);
+  transform: translateY(-2px);
+}
+
+.result {
+  margin-top: 15px;
+  font-weight: bold;
+  color: #0d47a1;
+  white-space: pre-line;
+  background: #f3f8ff;
+  padding: 12px;
+  border-left: 5px solid #42a5f5;
+  border-radius: 6px;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 10px 0;
+}
+
+.wrap {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 30px;
+}
+
+.card {
+  background: #fff;
+  padding: 25px 30px;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  border: 1px solid #ddd;
+  width: 360px;
+}
+
+#detail {
+  margin-top: 10px;
+  color: #333;
+  font-size: 0.95em;
+  background: #f9f9f9;
+  padding: 12px;
+  border-radius: 6px;
+  border: 1px solid #ddd;
+}
+</style>
+
+</head>
+<body>
+<div class="wrap">
+   
+  <div class="card">
+<label>Chọn cọc:</label>
+<select id="mode">
+  <option value="1coc">1 Cọc</option>
+  <option value="2coc">2 Cọc</option>
+  <option value="3coc">3 Cọc</option>
+  <option value="4coc">4 Cọc</option>
+  <option value="5coc">5 Cọc</option>
+  <option value="6coc">6 Cọc</option>
+  <option value="7coc">7 Cọc</option>
+</select>
+
+    <label>LV hiện tại:</label>
+    <input type="number" id="currentLv" min="14" max="49" value="14">
+
+    <label>LV mục tiêu:</label>
+    <input type="number" id="targetLv" min="15" max="50" value="15">
+
+    <label>Giảm (%):</label>
+    <input type="number" id="discount" min="0" max="100" value="30">
+
+    <button onclick="calculate()">Tính số item cần</button>
+
+    <div id="result" class="result" style="display:none"></div>
+    <div id="detail"></div>
+  </div>
+</div>
+
+<script>
+  const base1coc = [0,120,210,280,350,440,510,580,670,740,880,1020,1160,1300,1480,
+  1620,1760,1940,2080,2220,2490,2700,2910,3180,3390,3600,3870,4080,4290,4560,4840,
+  5120,5480,5760,6040,6400,6680,6960,7320,7600,7950,8400,8750,9100,9550,9990,10250,10700,11050,11400];
+const vattoData = {
+  "1coc": base1coc,
+  "2coc": base1coc.map(v => v*2),
+  "3coc": base1coc.map(v => v*3),
+  "4coc": base1coc.map(v => v*4),
+  "5coc": base1coc.map(v => v*5),
+  "6coc": base1coc.map(v => v*6),
+  "7coc": base1coc.map(v => v*7)
+};
+
+  function calculate(){
+    const mode = document.getElementById('mode').value;
+    const cur = parseInt(document.getElementById('currentLv').value,10);
+    const tgt = parseInt(document.getElementById('targetLv').value,10);
+    const discount = parseInt(document.getElementById('discount').value,10) || 0;
+
+    if (tgt <= cur){
+      document.getElementById('result').style.display='block';
+      document.getElementById('result').innerHTML="⚠️ Lv mục tiêu phải lớn hơn Lv hiện tại!";
+      document.getElementById('detail').innerHTML="";
+      return;
+    }
+
+    let total=0;
+    let rows=[];
+    for (let i=cur+1;i<=tgt;i++){
+      const cost = vattoData[mode][i-1]||0; // fix off-by-one
+      rows.push({lv:i,cost});
+      total+=cost;
+    }
+
+    const discounted = Math.ceil(total * (100-discount)/100);
+
+    document.getElementById('result').style.display='block';
+    document.getElementById('result').innerHTML=
+      `👉 Từ Lv <b>${cur}</b> → Lv <b>${tgt}</b> (${mode==="1coc"?"1 Cọc":"7 Cọc"})<br>
+      Tổng gốc: <b>${total.toLocaleString()}</b> vé<br>
+      Sau giảm ${discount}%: <b>${discounted.toLocaleString()}</b> vé`;
+  
+    html+=`<tr><td class="sum">Tổng</td><td class="sum">${total.toLocaleString()}</td><td class="sum">${discounted.toLocaleString()}</td></tr>`;
+    html+="</table>";
+    document.getElementById('detail').innerHTML=html;
+  }
+</script>
+</body>
+</html>

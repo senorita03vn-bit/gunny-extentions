@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>Tips</title>
+    <style>
+        
+        /* CSS cho giao diện */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 40px 10px;
+            background-color: #f8f9fa;
+            color: #495057;
+            display: flex;
+            justify-content: center;
+            font-size: 16px;
+        }
+
+        .container {
+            max-width: 900px;
+            width: 100%;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            padding: 30px;
+            background-color: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .left, .right {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        h1, h2 {
+            font-size: 1.8rem;
+            color: #343a40;
+            border-bottom: 2px solid #007bff;
+            padding-bottom: 5px;
+            margin-bottom: 25px;
+        }
+
+        .input-group {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        label {
+            flex-grow: 1;
+            font-weight: 500;
+            color: #6c757d;
+            white-space: nowrap;
+        }
+
+        input[type="number"] {
+            width: 100px;
+            padding: 8px 10px;
+            border-radius: 6px;
+            border: 1px solid #ced4da;
+            text-align: right;
+            font-size: 16px;
+            transition: all 0.2s ease-in-out;
+        }
+
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #007bff;
+            box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.25);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        button {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.2s ease-in-out;
+            font-size: 15px;
+        }
+
+        .calculate-btn {
+            background-color: #28a745;
+            color: #fff;
+        }
+
+        .calculate-btn:hover {
+            background-color: #218838;
+        }
+
+        .reset-btn {
+            background-color: #dc3545;
+            color: #fff;
+        }
+
+        .reset-btn:hover {
+            background-color: #c82333;
+        }
+
+        .result {
+            padding: 25px;
+            background-color: #e9f5ff;
+            border-radius: 10px;
+            border-left: 5px solid #007bff;
+            font-size: 1.1rem;
+        }
+
+        .result h3 {
+            font-size: 1.5rem;
+            color: #007bff;
+            margin-top: 0;
+            margin-bottom: 15px;
+        }
+
+        .result h4 {
+            font-size: 1.2rem;
+            color: #343a40;
+            border-bottom: 1px solid #dee2e6;
+            padding-bottom: 8px;
+            margin-top: 25px;
+            margin-bottom: 15px;
+        }
+
+        .result ul {
+            padding-left: 20px;
+            line-height: 1.8;
+            margin: 0;
+        }
+        
+        .result ul li {
+            margin-bottom: 8px;
+        }
+
+        /* Phần nhiệm vụ mới */
+        .task-section {
+            width: 100%;
+            margin-top: 40px;
+            grid-column: 1 / -1;
+        }
+        
+        .task-section h2 {
+            text-align: center;
+            font-size: 1.8rem;
+            border-bottom: 2px solid #007bff;
+            padding-bottom: 5px;
+            margin-bottom: 25px;
+        }
+
+        /* Thẻ tổng điểm mới */
+        .total-points-summary {
+            padding: 20px;
+            background-color: #d1ecf1;
+            border: 1px solid #bee5eb;
+            border-radius: 8px;
+            text-align: center;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+        .total-points-summary h3 {
+            font-size: 1.4rem;
+            color: #0c5460;
+            margin-top: 0;
+            margin-bottom: 10px;
+        }
+        .total-points-summary p {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #0c5460;
+            margin: 0;
+        }
+
+        .task-summary {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            justify-content: center;
+        }
+
+        .task-item {
+            flex: 1 1 250px;
+            padding: 15px;
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+            background-color: #f1f3f5;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+            text-align: center;
+            position: relative;
+            cursor: help;
+        }
+
+        .task-item h3 {
+            font-size: 1.1rem;
+            color: #28a745;
+            margin-top: 0;
+            margin-bottom: 10px;
+            border-bottom: 1px solid #e9ecef;
+            padding-bottom: 5px;
+        }
+
+        .task-item p {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #343a40;
+            margin: 0;
+        }
+        
+        /* CSS cho tooltip */
+.tooltip {
+  visibility: hidden;
+  opacity: 0;
+  display: inline-block;     /* để kích thước theo nội dung */
+  max-width: 90vw;           /* không vượt quá màn hình */
+  background-color: #343a40;
+  color: #fff;
+  text-align: left;
+  border-radius: 6px;
+  padding: 12px 16px;
+  position: absolute;
+  z-index: 1;
+  bottom: auto;
+  top: 120%;                 /* xổ xuống dưới */
+  left: 50%;
+  transform: translateX(-50%); /* căn giữa */
+  transition: opacity 0.3s;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.25);
+  font-size: 1rem;
+  line-height: 1.6;
+  white-space: normal;       /* cho phép xuống dòng */
+}
+
+        .tooltip::after {
+            content: "";
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            margin-left: -5px;
+            border-width: 5px;
+            border-style: solid;
+            border-color: #343a40 transparent transparent transparent;
+        }
+
+        .task-item:hover .tooltip {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        .tooltip-list {
+            list-style-type: none;
+            padding: 0;
+            margin: 0;
+            font-size: 0.9rem;
+        }
+        .tooltip-list li {
+            padding: 4px 0;
+            border-bottom: 1px dashed #495057;
+        }
+        .tooltip-list li:last-child {
+            border-bottom: none;
+        }
+
+        .formulas-section {
+            width: 100%;
+            grid-column: 1 / -1;
+            margin-top: 40px;
+            padding: 20px;
+            background-color: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.05);
+        }
+        .formulas-section h4 {
+            font-size: 1.2rem;
+            color: #343a40;
+            border-bottom: 1px solid #dee2e6;
+            padding-bottom: 8px;
+            margin-top: 0;
+            margin-bottom: 15px;
+        }
+        .formulas-section ul {
+            padding-left: 20px;
+            line-height: 1.8;
+            margin: 0;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+        }
+
+    </style>
+</head>
+<body>
+  <section id="Item">
+ 
+    <div class="task-summary">
+      <!-- 1 -->
+      <div class="task-item">
+        <h3>Đúc Hồn (LV 40)</h3>
+        <p>Thông Tin</p>
+        <div class="tooltip">
+          <ul class="tooltip-list">
+            <li>Phụ Ma Max 4: 29,810 X 4 = 119,240 Đá Linh Hồn (Đã đủ)</li>
+            <li>Phụ Ma Max 5: 149,050 Đá Linh Hồn (Đã đủ)</li>
+            <li>Max Phụ Ma + Đúc: Đá Linh Hồn 47,740 X 4 = 190,960 (Max 4) - 47,740 X 5 = 238,700 (Max 5)</li>
+            <li>Max Phụ Ma + Đúc: Đá đúc 24,310 X 4 = 97,240 (Max 4) - 24,310 X 5 = 121,550</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- 2 -->
+      <div class="task-item">
+        <h3>Dung Luyện Ấn Linh Hồn</h3>
+        <p>Quy Tắc Và Chỉ Số</p>
+        <div class="tooltip">
+          <ul class="tooltip-list">
+            <li>Đá Hồn Lửa + Pha Lê Băng + Cành Mộc Linh → Trị liệu/ Chiến Đấu/ Sức Mạnh</li>
+            <li>Đá Hồn Lửa + Pha Lê Băng + Nước Linh Hồn → Phong Ấn/ Chiến Đấu/ Sức Mạnh</li>
+            <li>Đá Hồn Lửa + Cành Mộc Linh + Nước Linh Hồn → Phong Ấn/ Chiến Đấu/ Trị Liệu</li>
+            <li>Pha Lê Băng + Cành Mộc Linh + Nước Linh Nồn → Phong Ấn/ Sức Mạnh/ Trị Liệu</li>
+            <li><b>Trị Liệu:</b> May > Công > Nhanh > Thủ</li>
+            <li><b>Phong Ấn:</b> May > Nhanh > Thủ > Công</li>
+            <li><b>Chiến Đấu:</b>Thủ > Công > May > Nhanh</li>
+            <li><b>Sức Mạnh:</b>Thủ > Nhanh > Công > May</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- 3 -->
+      <div class="task-item">
+        <h3>Quà Đua Xe Gà</h3>
+        <p>Thưởng Top</p>
+        <div class="tooltip">
+          <ul class="tooltip-list">
+            <li>1: Mảnh Tượng x10, Ngọc Thú LV1 X12, Vé Vật Tổ X300</li>
+            <li>2: Mảnh Tượng x8, Ngọc Thú LV1 X10</li>
+            <li>3: Mảnh Tượng x6, Ngọc Thú LV1 X8</li>
+            <li>4: Mảnh Tượng x4, Ngọc Thú LV1 X6</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- 4 -->
+      <div class="task-item">
+        <h3>Chỉ Số Miếu Thần</h3>
+        <p>Max LV</p>
+        <div class="tooltip">
+          <ul class="tooltip-list">
+            <li>Tấn Công: 1006</li>
+            <li>Phòng Thủ: 2016</li>
+            <li>Hộ Giáp: 505</li>
+            <li>May Mắn: 2001</li>
+            <li>HP: 16580</li>
+            <li>Ma Kháng: 2002</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- 5 -->
+      <div class="task-item">
+        <h3>Chỉ Số Cốt Truyện</h3>
+        <p>Max LV</p>
+        <div class="tooltip">
+          <ul class="tooltip-list">
+            <li>Tấn Công: 400</li>
+            <li>Phòng Thủ: 572</li>
+            <li>Nhanh Nhẹn: 220</li>
+            <li>May Mắn: 312</li>
+            <li>Sát Thương: 104</li>
+            <li>HP: 4800</li>
+            <li>Ma Công: 224</li>
+            <li>Ma Kháng: 600</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- 6 -->
+      <div class="task-item">
+        <h3>Tiến Hóa Pet</h3>
+        <p>Max LV</p>
+        <div class="tooltip">
+          <ul class="tooltip-list">
+            <li>Tấn Công: 388</li>
+            <li>Phòng Thủ: 572</li>
+            <li>Nhanh Nhẹn: 388</li>
+            <li>May Mắn: 388</li>
+            <li>HP: 5600</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- 7 -->
+      <div class="task-item">
+        <h3>Ngày Max Thành Tựu</h3>
+        <p>Nguyên Tố</p>
+        <div class="tooltip">
+          <ul class="tooltip-list">
+            <li>Kiến: 01/01/2027</li>
+            <li>Phế Tích: 03/01/2027</li>
+            <li>Bộ Lạc: 03/01/2027</li>
+            <li>Gà Con: 19/01/2027</li>
+            <li>Rồng: 23/01/2027</li>
+            <li>Đấu Trường Gà: 26/01/2027</li>
+          </ul>
+        </div>
+      </div>
+
+          <div class="task-item">
+        <h3>Quà Đấu Sinh Tồn</h3>
+        <p>16 Turns</p>
+        <div class="tooltip">
+          <ul class="tooltip-list">
+            <li>16 Turn: Quả Hồn Sơ X170, Vật Tế Thấp X</li>
+        </div>
+      </div>
+      <!-- 8 -->
+      <div class="task-item">
+        <h3>Quà Đảo Hải Tặc</h3>
+        <p>Các Ải 7, 10, 11</p>
+        <div class="tooltip">
+          <ul class="tooltip-list">
+            <li>S7: Nước Tu LV3 X14, LV2 X12, Thẻ Hồn X40, Đá Đột Phá X30</li>
+            <li>S10: Chiến Hồn Đơn X22, Tinh Hoa Vinh Dự X21, Nước Tu Ma Pháp LV1 + LV2 X9, Đá Đột Phá X42, Vật Tế Cao X10, Thẻ Hồn X33, 500 Điểm Vip</li>
+            <li>S11: Nước EXP5 X15, Đá Đúc Hồn X5, Hộp Hồn Tinh X8, Ngọc Thú X20, Linh Hồn Pet X5, Linh Hồn Thú Cưỡi X3, Đá Đột Phá X46, Nước Tu Thuộc Tính LV1 X100</li>
+          </ul>
+        </div>
+      </div>
+
+
+    </div>
+  </section>
+  <!-- --- JS: paste trước </body> --- -->
+<script>
+  // Rất nhẹ: đo khi chuột vào mỗi .task-item, thêm class .top nếu không đủ chỗ bên dưới
+  (function(){
+    const items = document.querySelectorAll('.task-item');
+    if(!items.length) return;
+
+    items.forEach(item => {
+      const tooltip = item.querySelector('.tooltip');
+      if(!tooltip) return;
+
+      // khi chuột vào: quyết định hiển thị trên hay dưới, và chỉnh ngang nếu cần
+      item.addEventListener('mouseenter', () => {
+        // reset
+        tooltip.classList.remove('top');
+        tooltip.style.left = '';
+        tooltip.style.right = '';
+        tooltip.style.transform = '';
+
+        // đo: kích thước tooltip (visibility:hidden vẫn trả chiều cao)
+        const itemRect = item.getBoundingClientRect();
+        // ensure tooltip is measured with its layout: offsetHeight works with visibility:hidden
+        const ttHeight = tooltip.offsetHeight || tooltip.getBoundingClientRect().height;
+        const ttWidth  = tooltip.offsetWidth  || tooltip.getBoundingClientRect().width;
+
+        const spaceBelow = window.innerHeight - itemRect.bottom;
+        const spaceAbove = itemRect.top;
+
+        // nếu bên dưới không đủ chỗ nhưng bên trên nhiều hơn -> hiển thị lên trên
+        if (spaceBelow < ttHeight && spaceAbove > spaceBelow) {
+          tooltip.classList.add('top');
+        } else {
+          tooltip.classList.remove('top');
+        }
+
+        // điều chỉnh ngang: nếu tooltip bị tràn bên trái/phải của viewport -> đẩy vào
+        // NOTE: nó cần được đo lại sau khi class.top thay đổi - đo lại bounding
+        const bbox = tooltip.getBoundingClientRect();
+        const pad = 8; // khoảng cách an toàn so với mép viewport
+        if (bbox.left < pad) {
+          // dính trái: căn trái với padding
+          tooltip.style.left = pad + 'px';
+          tooltip.style.transform = 'translateX(0)';
+        } else if (bbox.right > window.innerWidth - pad) {
+          // dính phải: căn phải với padding
+          tooltip.style.left = 'auto';
+          tooltip.style.right = pad + 'px';
+          tooltip.style.transform = 'translateX(0)';
+        } else {
+          // trung tâm lại
+          tooltip.style.left = '50%';
+          tooltip.style.right = '';
+          tooltip.style.transform = 'translateX(-50%)';
+        }
+      });
+
+      // khi rời: dọn dẹp inline styles (để lần sau đo lại đúng)
+      item.addEventListener('mouseleave', () => {
+        tooltip.classList.remove('top');
+        tooltip.style.left = '';
+        tooltip.style.right = '';
+        tooltip.style.transform = '';
+      });
+
+      // cũng tính lại khi thay đổi kích thước cửa sổ (nếu tooltip đang mở)
+      window.addEventListener('resize', () => {
+        if (item.matches(':hover')) {
+          // kích hoạt mouseenter logic lại
+          item.dispatchEvent(new Event('mouseenter'));
+        }
+      });
+      window.addEventListener('scroll', () => {
+        if (item.matches(':hover')) {
+          item.dispatchEvent(new Event('mouseenter'));
+        }
+      }, true);
+    });
+  })();
+</script>
+
+</body>
+</html>

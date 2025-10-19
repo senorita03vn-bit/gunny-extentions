@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>Tính EXP Ma Thạch</title>
+<style>
+body {
+  font-family: 'Segoe UI', Arial, sans-serif;
+  padding: 20px;
+  margin: 0;
+  background: #f9fafc;
+  color: #222;
+}
+
+h1, h2 {
+  color: #1976d2;
+}
+
+.card {
+  background: #ffffff;
+  padding: 20px;
+  margin: 15px 0;
+  border-radius: 12px;
+  box-shadow: 0 3px 8px rgba(0,0,0,0.15);
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid #ddd;
+}
+
+label {
+  margin: 5px 10px 5px 0;
+  display: inline-block;
+  color: #333;
+  font-weight: 600;
+}
+
+input, select {
+  padding: 6px 10px;
+  border-radius: 6px;
+  border: 1px solid #bbb;
+  background: #fff;
+  color: #000;
+  transition: border-color 0.25s, box-shadow 0.25s;
+}
+
+input:focus, select:focus {
+  border-color: #42a5f5;
+  box-shadow: 0 0 4px rgba(66,165,245,0.5);
+  outline: none;
+}
+
+button {
+  background: linear-gradient(135deg, #42a5f5, #1976d2);
+  color: white;
+  border: none;
+  border-radius: 6px;
+  padding: 9px 16px;
+  cursor: pointer;
+  margin-top: 10px;
+  font-weight: 600;
+  transition: 0.3s;
+}
+
+button:hover {
+  background: linear-gradient(135deg, #64b5f6, #1e88e5);
+  transform: translateY(-2px);
+}
+
+.result {
+  margin-top: 15px;
+  white-space: pre-line;
+  font-weight: bold;
+  color: #0d47a1;
+  background: #f3f8ff;
+  border-left: 5px solid #42a5f5;
+  padding: 12px;
+  border-radius: 6px;
+}
+
+.mode {
+  margin: 10px 0;
+  background: #fff;
+  padding: 12px 16px;
+  border-radius: 8px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+  border: 1px solid #ddd;
+}
+
+.mode label {
+  font-weight: 500;
+  color: #333;
+  margin-right: 15px;
+}
+
+.hidden {
+  display: none;
+}
+</style>
+
+</head>
+<body>
+
+<div style="display:flex; gap:15px; flex-wrap:wrap; align-items:center;">
+  <label>Chọn Bậc:
+    <select id="tier">
+      <option value="hoanmy">Hoàn Mỹ</option>
+      <option value="sieuviet">Siêu Việt</option>
+      <option value="truyenthuyet">Truyền Thuyết</option>
+    </select>
+  </label>
+
+  <label>Level hiện tại:
+    <select id="lvStart"></select>
+  </label>
+
+  <label>Level mục tiêu:
+    <select id="lvEnd"></select>
+  </label>
+  <button onclick="calcEXP()">Tính</button>
+</div>
+
+<div id="result" class="result"></div>
+
+</div>
+
+<script>
+// dữ liệu EXP theo bảng
+const data = {
+
+  // Đủ dữ liệu
+  hoanmy:       [0,2920,5930,11710,24260,44940,85860,154360,232700,295050],
+  sieuviet:     [0,3365,6820,13460,27900,51680,98740,117520,267600], // tới Lv9 thôi
+  truyenthuyet: [0,3870,7840,15490,32080,59440,113540,204150,307740,390200]
+};
+
+// fill option level
+function fillLevelSelects(){
+  for(let i=1;i<=10;i++){
+    lvStart.innerHTML += `<option value="${i}">Lv ${i}</option>`;
+    lvEnd.innerHTML   += `<option value="${i}">Lv ${i}</option>`;
+  }
+}
+fillLevelSelects();
+
+function calcEXP(){
+  let tier = document.getElementById("tier").value;
+  let lvStart = +document.getElementById("lvStart").value;
+  let lvEnd = +document.getElementById("lvEnd").value;
+  let arr = data[tier];
+
+  if(lvStart>=lvEnd){
+    result.innerText = "⚠️ Level mục tiêu phải lớn hơn level hiện tại!";
+    return;
+  }
+  if(lvEnd>arr.length){
+    result.innerText = `⚠️ Bậc này chỉ có tối đa Lv${arr.length}`;
+    return;
+  }
+
+  let total = 0;
+  let detail = `👉 Nâng từ Lv ${lvStart} → Lv ${lvEnd}\n`;
+
+  for(let i=lvStart+1;i<=lvEnd;i++){
+    total += arr[i-1]; 
+    detail += `- Lv ${i}: ${arr[i-1].toLocaleString()} EXP\n`;
+  }
+
+  detail += `\n🔹 Tổng cộng: ${total.toLocaleString()} EXP`;
+
+  result.innerText = detail;
+}
+</script>
+
+</body>
+</html>

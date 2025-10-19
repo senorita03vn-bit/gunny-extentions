@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <title>Tính thú cưỡi Gunny</title>
+<style>
+  body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #ffffff;
+    color: #222;
+  }
+  .container {
+    display: flex;
+    padding: 20px;
+    gap: 20px;
+  }
+  .form-box, .stats-box {
+    flex: 1;
+    background: #f9f9f9;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  }
+  h3 {
+    margin-top: 0;
+    color: #0078d7;
+  }
+  label {
+    margin-right: 8px;
+    color: #333;
+  }
+  select, input {
+    padding: 6px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+    background: #fff;
+    color: #000;
+  }
+  button {
+    margin-top: 15px;
+    padding: 8px 14px;
+    background: #4CAF50;
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background 0.3s;
+  }
+  button:hover {
+    background: #45a049;
+  }
+  .result {
+    margin-top: 15px;
+    font-weight: bold;
+    color: #0078d7;
+    white-space: pre-line;
+  }
+  .row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 10px 0;
+  }
+</style>
+
+</head>
+<body>
+
+  <div class="container">
+    <!-- Cột trái: nhập dữ liệu -->
+    <div class="form-box">
+      <!-- Dòng 1: Bậc + Lv -->
+      <div class="row">
+        <label>Bậc</label>
+        <select id="petNow">
+          <option value="sao5">⭐ 5 Sao</option>
+          <option value="sao6">🌈 6 Sao</option>
+          <option value="sao7">🕷️ 7 Sao</option>
+          <option value="sao8">🐔 8 Sao</option>
+          <option value="sao9">🤖 9 Sao</option>
+        </select>
+
+        <label>Lv</label>
+        <select id="lvNow">
+          <option value="0">Lv 0</option>
+          <option value="1">Lv 1</option>
+          <option value="2">Lv 2</option>
+          <option value="3">Lv 3</option>
+          <option value="4">Lv 4</option>
+          <option value="5">Lv 5</option>
+          <option value="6">Lv 6</option>
+          <option value="7">Lv 7</option>
+          <option value="8">Lv 8</option>
+          <option value="9">Lv 9</option>
+        </select>
+      </div>
+
+      <!-- Dòng 2: Tới + Lv -->
+      <div class="row">
+        <label>Tới</label>
+        <select id="petTarget">
+          <option value="sao5">⭐ 5 Sao</option>
+          <option value="sao6">🌈 6 Sao</option>
+          <option value="sao7">🕷️ 7 Sao</option>
+          <option value="sao8">🐔 8 Sao</option>
+          <option value="sao9">🤖 9 Sao</option>
+        </select>
+
+        <label>Lv</label>
+        <select id="lvTarget">
+          <option value="0">Lv 0</option>
+          <option value="1">Lv 1</option>
+          <option value="2">Lv 2</option>
+          <option value="3">Lv 3</option>
+          <option value="4">Lv 4</option>
+          <option value="5">Lv 5</option>
+          <option value="6">Lv 6</option>
+          <option value="7">Lv 7</option>
+          <option value="8">Lv 8</option>
+          <option value="9">Lv 9</option>
+        </select>
+      </div>
+
+      <!-- Dòng 3: Ngày bắt đầu -->
+      <div class="row">
+        <label>Ngày bắt đầu:</label>
+        <input type="date" id="startDate">
+      </div>
+
+      <script>
+        // Đặt ngày hiện tại cho input
+        const today = new Date();
+        const yyyy = today.getFullYear();
+        const mm = String(today.getMonth() + 1).padStart(2, '0');
+        const dd = String(today.getDate()).padStart(2, '0');
+        document.getElementById("startDate").value = `${yyyy}-${mm}-${dd}`;
+      </script>
+
+      <!-- Nút bấm -->
+      <div class="row">
+        <button onclick="calcRide()">Tính</button>
+      </div>
+
+      <div class="result" id="result"></div>
+      <div class="result" id="resultDate"></div>
+    </div>
+
+    <!-- Cột phải: chỉ số -->
+    <div class="stats-box">
+      <h3>🐎 Chỉ số Thú Cưỡi Max LV</h3>
+      <p>⚔️ Sát Thương: <b>409</b></p>
+      <p>🛡️ Hộ Giáp: <b>818</b></p>
+      <p>❤️ HP: <b>16330</b></p>
+      <p>✨ Ma Công: <b>1278</b></p>
+      <p>❄️ Ma Kháng: <b>1278</b></p>
+    </div>
+  </div>
+
+  <script>
+    const data = {
+      sao1: [0,4,5,6,7,10,12,14,16,19,23],     
+      sao2: [0,25,28,32,35,39,42,48,55,67,84], 
+      sao3: [0,102,107,120,133,280,287,296,304,322,365],
+      sao4: [0,396,417,455,486,853,872,929,945,979,1045],
+      sao5: [0,1111,1136,1191,1217,1445,1484,1525,1541,1582,1619],
+      sao6: [0,1644,1671,1727,1773,1829,1855,1898,1937,2284,2318],
+      sao7: [0,2352,2398,2441,2489,2533,2584,2643,2752,3263,3294],
+      sao8: [0,3355,3385,3448,3496,3549,3591,3630,3701,3781,3960],
+      sao9: [0,4555,4260,4365,4471,4579,4686,4797,4908,5019]
+    };
+
+    const eventDates = [
+      "2025-09-04", "2025-09-18",
+      "2025-10-02", "2025-10-16",
+      "2025-10-30", "2025-11-13",
+      "2025-11-27", "2025-12-11",
+      "2025-12-25", "2026-01-08",
+      "2026-01-22", "2026-02-05",
+      "2026-02-19", "2026-03-05",
+      "2026-03-19", "2026-04-02",
+      "2026-04-16", "2026-04-30",
+      "2026-05-14", "2026-05-28",
+      "2026-06-11", "2026-06-25",
+      "2026-07-09", "2026-07-23",
+      "2026-08-06", "2026-08-20",
+      "2026-09-03", "2026-09-17",
+      "2026-10-01", "2026-10-15",
+      "2026-10-29", "2026-11-12",
+      "2026-11-26", "2026-12-10",
+      "2026-12-24", "2027-01-07",
+      "2027-01-21", "2027-02-04",
+      "2027-02-18", "2027-03-04",
+      "2027-03-18", "2027-04-01",
+      "2027-04-15", "2027-04-29",
+      "2027-05-13", "2027-05-27",
+      "2027-06-10", "2027-06-24",
+      "2027-07-08", "2027-07-22",
+      "2027-08-05", "2027-08-19"
+    ].map(d => new Date(d));
+
+    function calcRide() {
+      let petNow = document.getElementById("petNow").value;
+      let lvNow = parseInt(document.getElementById("lvNow").value);
+      let petTarget = document.getElementById("petTarget").value;
+      let lvTarget = parseInt(document.getElementById("lvTarget").value);
+      let startDate = new Date(document.getElementById("startDate").value);
+
+      if (petNow === petTarget && lvNow >= lvTarget) {
+        document.getElementById("result").innerHTML = "⚠️ Đã đạt mục tiêu!";
+        document.getElementById("resultDate").innerHTML = "";
+        return;
+      }
+
+      let neededItems = 0;
+      if (petNow === petTarget) {
+        let arr = data[petNow];
+        for (let i = lvNow+1; i <= lvTarget; i++) neededItems += arr[i];
+      } else {
+        let arrNow = data[petNow];
+        let arrTarget = data[petTarget];
+        for (let i = lvNow+1; i <= 9; i++) neededItems += arrNow[i];
+        for (let i = 1; i <= lvTarget; i++) neededItems += arrTarget[i];
+      }
+
+      // Hiển thị tổng nguyên liệu
+      document.getElementById("result").innerHTML =
+        "👉 Tổng nguyên liệu cần để đạt mục tiêu là: <b>" + neededItems + "</b>";
+
+      // Tính ngày dự đoán
+      let itemUsed = 0;
+      let itemInventory = 0;
+      let finalDate = null;
+
+      for (let d of eventDates) {
+        if (d < startDate) continue;
+
+        let give = 1500;
+        let bonus = 300;
+
+        let usable = Math.min(give, neededItems - itemUsed);
+        itemUsed += usable;
+        itemInventory += bonus;
+
+        if (itemUsed + itemInventory >= neededItems) {
+          finalDate = d;
+          break;
+        }
+      }
+
+      if (finalDate) {
+        document.getElementById("resultDate").innerHTML =
+          "👉 Dự kiến đạt mục tiêu vào ngày: <b>" + finalDate.toLocaleDateString() + "</b>";
+      } else {
+        document.getElementById("resultDate").innerHTML =
+          "⚠️ Không đủ sự kiện trong danh sách để đạt mục tiêu.";
+      }
+    }
+  </script>
+</body>
+</html>
