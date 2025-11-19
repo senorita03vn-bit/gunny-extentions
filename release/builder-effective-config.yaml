@@ -1,0 +1,25 @@
+directories:
+  output: release
+  buildResources: build
+appId: com.gunnysolver.app
+productName: Gunny Extentions
+asar: true
+files:
+  - filter:
+      - '**/*'
+icon: assets/images/logo.png
+publish:
+  - provider: github
+    owner: senorita03vn-bit
+    repo: gunny-extentions
+win:
+  target:
+    - target: nsis
+      arch:
+        - x64
+  icon: assets/images/logo.ico
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  perMachine: false
+electronVersion: 38.3.0

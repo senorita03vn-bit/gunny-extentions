@@ -215,27 +215,24 @@
         
         /* CSS cho tooltip */
 .tooltip {
+  position: fixed !important;  /* 🔥 thoát khỏi khung cha */
+  top: 0;
+  left: 0;
+  z-index: 9999;
   visibility: hidden;
   opacity: 0;
-  display: inline-block;     /* để kích thước theo nội dung */
-  max-width: 90vw;           /* không vượt quá màn hình */
   background-color: #343a40;
   color: #fff;
-  text-align: left;
-  border-radius: 6px;
+  border-radius: 8px;
   padding: 12px 16px;
-  position: absolute;
-  z-index: 1;
-  bottom: auto;
-  top: 120%;                 /* xổ xuống dưới */
-  left: 50%;
-  transform: translateX(-50%); /* căn giữa */
-  transition: opacity 0.3s;
   box-shadow: 0 2px 12px rgba(0,0,0,0.25);
   font-size: 1rem;
   line-height: 1.6;
-  white-space: normal;       /* cho phép xuống dòng */
+  transition: opacity 0.15s ease;
+  max-width: 90vw; /* có thể chiếm 90% chiều rộng màn hình */
+  white-space: normal;
 }
+
 
         .tooltip::after {
             content: "";
@@ -419,7 +416,38 @@
         <p>16 Turns</p>
         <div class="tooltip">
           <ul class="tooltip-list">
-            <li>16 Turn: Quả Hồn Sơ X170, Vật Tế Thấp X</li>
+            <li>Quà LV4 - 16 Turn: Quả Hồn Sơ X170, Vật Tế Thấp X170, Nến X50, Nước Tu Thuộc Tính LV1 X170 </li>
+            <li>Quà LV3: Vật Tế Thấp X170, Nến X50, Nước Tu Thuộc Tính LV1 X170 </li>                        <li>Quà LV3: Vật Tế Thấp X170, Nến X50, Nước Tu Thuộc Tính LV1 X170 </li>
+            <li>Quà LV2: Vật Tế Thấp X170, Nến X50 </li>
+            <li>Quà LV1: Vật Tế Thấp X170 </li>
+            </ul>
+        </div>
+      </div>
+          <div class="task-item">
+        <h3>Quà Gà Tìm Lối Thoát</h3>
+        <p>16 Turns</p>
+        <div class="tooltip">
+          <ul class="tooltip-list">
+            <li>Vượt Ải: Nước Tu Nguyên Tố LV1 X140, Ngọc EXP X120, Linh Hồn Pet X10</li>
+            <li>3 Lần: Thuốc Thú X30, Ngọc Thú LV1 X25</li>
+            <li>5 Lần: Thuốc Thú X100, Ngọc Thú LV1 X75</li>
+            <li>10 Lần: Thuốc Thú X200, Ngọc Thú LV1 X150</li>
+            </ul>
+        </div>
+      </div>
+         <div class="task-item">
+        <h3>Hóa Thần</h3>
+        <p>Bậc 2 LV5</p>
+        <div class="tooltip">
+          <ul class="tooltip-list">
+            <li>Tấn Công: 1330</li>
+            <li>Phòng Thủ: 1512</li>
+            <li>Nhanh Nhẹn: 1235</li>
+            <li>May Mắn: 1512</li>
+            <li>Ma Công: 1323</li>
+            <li>Ma Kháng: 1464</li>
+            <li>HP: 8087</li>
+          </ul>
         </div>
       </div>
       <!-- 8 -->
@@ -435,87 +463,83 @@
         </div>
       </div>
 
+      <div class="task-item">
+        <h3>Thú Cưỡi</h3>
+        <p>Max LV</p>
+        <div class="tooltip">
+          <ul class="tooltip-list">
+            <li>S7: Nước Tu LV3 X14, LV2 X12, Thẻ Hồn X40, Đá Đột Phá X30</li>
+            <li>S10: Chiến Hồn Đơn X22, Tinh Hoa Vinh Dự X21, Nước Tu Ma Pháp LV1 + LV2 X9, Đá Đột Phá X42, Vật Tế Cao X10, Thẻ Hồn X33, 500 Điểm Vip</li>
+            <li>S11: Nước EXP5 X15, Đá Đúc Hồn X5, Hộp Hồn Tinh X8, Ngọc Thú X20, Linh Hồn Pet X5, Linh Hồn Thú Cưỡi X3, Đá Đột Phá X46, Nước Tu Thuộc Tính LV1 X100</li>
+          </ul>
+        </div>
+      </div>
 
     </div>
   </section>
   <!-- --- JS: paste trước </body> --- -->
 <script>
-  // Rất nhẹ: đo khi chuột vào mỗi .task-item, thêm class .top nếu không đủ chỗ bên dưới
-  (function(){
-    const items = document.querySelectorAll('.task-item');
-    if(!items.length) return;
+(function() {
+  const items = document.querySelectorAll('.task-item');
+  if (!items.length) return;
 
-    items.forEach(item => {
-      const tooltip = item.querySelector('.tooltip');
-      if(!tooltip) return;
+  items.forEach(item => {
+    const tooltip = item.querySelector('.tooltip');
+    if (!tooltip) return;
 
-      // khi chuột vào: quyết định hiển thị trên hay dưới, và chỉnh ngang nếu cần
-      item.addEventListener('mouseenter', () => {
-        // reset
-        tooltip.classList.remove('top');
-        tooltip.style.left = '';
-        tooltip.style.right = '';
-        tooltip.style.transform = '';
+    // Ẩn mặc định
+    tooltip.style.visibility = 'hidden';
+    tooltip.style.opacity = 0;
 
-        // đo: kích thước tooltip (visibility:hidden vẫn trả chiều cao)
-        const itemRect = item.getBoundingClientRect();
-        // ensure tooltip is measured with its layout: offsetHeight works with visibility:hidden
-        const ttHeight = tooltip.offsetHeight || tooltip.getBoundingClientRect().height;
-        const ttWidth  = tooltip.offsetWidth  || tooltip.getBoundingClientRect().width;
+    item.addEventListener('mouseenter', () => {
+      // Hiện tạm ra để đo
+      tooltip.style.visibility = 'visible';
+      tooltip.style.opacity = 1;
+      tooltip.style.left = '0';
+      tooltip.style.top = '0';
+      tooltip.style.transform = 'none';
 
-        const spaceBelow = window.innerHeight - itemRect.bottom;
-        const spaceAbove = itemRect.top;
+      const rect = item.getBoundingClientRect();
+      const ttRect = tooltip.getBoundingClientRect();
+      const margin = 10;
 
-        // nếu bên dưới không đủ chỗ nhưng bên trên nhiều hơn -> hiển thị lên trên
-        if (spaceBelow < ttHeight && spaceAbove > spaceBelow) {
-          tooltip.classList.add('top');
-        } else {
-          tooltip.classList.remove('top');
-        }
+      let top = rect.bottom + margin;
+      let left = rect.left + rect.width / 2 - ttRect.width / 2;
 
-        // điều chỉnh ngang: nếu tooltip bị tràn bên trái/phải của viewport -> đẩy vào
-        // NOTE: nó cần được đo lại sau khi class.top thay đổi - đo lại bounding
-        const bbox = tooltip.getBoundingClientRect();
-        const pad = 8; // khoảng cách an toàn so với mép viewport
-        if (bbox.left < pad) {
-          // dính trái: căn trái với padding
-          tooltip.style.left = pad + 'px';
-          tooltip.style.transform = 'translateX(0)';
-        } else if (bbox.right > window.innerWidth - pad) {
-          // dính phải: căn phải với padding
-          tooltip.style.left = 'auto';
-          tooltip.style.right = pad + 'px';
-          tooltip.style.transform = 'translateX(0)';
-        } else {
-          // trung tâm lại
-          tooltip.style.left = '50%';
-          tooltip.style.right = '';
-          tooltip.style.transform = 'translateX(-50%)';
-        }
-      });
+      // Nếu tooltip tràn phải màn hình
+      if (left + ttRect.width > window.innerWidth - margin) {
+        left = window.innerWidth - ttRect.width - margin;
+      }
+      // Nếu tooltip tràn trái
+      if (left < margin) {
+        left = margin;
+      }
 
-      // khi rời: dọn dẹp inline styles (để lần sau đo lại đúng)
-      item.addEventListener('mouseleave', () => {
-        tooltip.classList.remove('top');
-        tooltip.style.left = '';
-        tooltip.style.right = '';
-        tooltip.style.transform = '';
-      });
+      // Nếu không đủ chỗ bên dưới → hiển thị lên trên
+      if (rect.bottom + ttRect.height + margin > window.innerHeight && rect.top > ttRect.height + margin) {
+        top = rect.top - ttRect.height - margin;
+      }
 
-      // cũng tính lại khi thay đổi kích thước cửa sổ (nếu tooltip đang mở)
-      window.addEventListener('resize', () => {
-        if (item.matches(':hover')) {
-          // kích hoạt mouseenter logic lại
-          item.dispatchEvent(new Event('mouseenter'));
-        }
-      });
-      window.addEventListener('scroll', () => {
-        if (item.matches(':hover')) {
-          item.dispatchEvent(new Event('mouseenter'));
-        }
-      }, true);
+      // Đặt lại vị trí thực tế
+      tooltip.style.left = `${left}px`;
+      tooltip.style.top = `${top}px`;
     });
-  })();
+
+    item.addEventListener('mouseleave', () => {
+      tooltip.style.visibility = 'hidden';
+      tooltip.style.opacity = 0;
+    });
+
+    // Tự động cập nhật lại nếu cuộn / resize
+    ['scroll', 'resize'].forEach(ev =>
+      window.addEventListener(ev, () => {
+        if (item.matches(':hover')) {
+          item.dispatchEvent(new Event('mouseenter'));
+        }
+      }, true)
+    );
+  });
+})();
 </script>
 
 </body>

@@ -2,68 +2,10 @@
 <html lang="vi">
 <head>
   <meta charset="utf-8">
-  <title>Tính thú cưỡi Gunny</title>
-<style>
-  body {
-    margin: 0;
-    font-family: Arial, sans-serif;
-    background: #ffffff;
-    color: #222;
-  }
-  .container {
-    display: flex;
-    padding: 20px;
-    gap: 20px;
-  }
-  .form-box, .stats-box {
-    flex: 1;
-    background: #f9f9f9;
-    padding: 20px;
-    border-radius: 10px;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-  }
-  h3 {
-    margin-top: 0;
-    color: #0078d7;
-  }
-  label {
-    margin-right: 8px;
-    color: #333;
-  }
-  select, input {
-    padding: 6px;
-    border-radius: 6px;
-    border: 1px solid #ccc;
-    background: #fff;
-    color: #000;
-  }
-  button {
-    margin-top: 15px;
-    padding: 8px 14px;
-    background: #4CAF50;
-    color: #fff;
-    border: none;
-    border-radius: 6px;
-    cursor: pointer;
-    transition: background 0.3s;
-  }
-  button:hover {
-    background: #45a049;
-  }
-  .result {
-    margin-top: 15px;
-    font-weight: bold;
-    color: #0078d7;
-    white-space: pre-line;
-  }
-  .row {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin: 10px 0;
-  }
-</style>
+   <link rel="stylesheet" href="main_merged.css" />
 
+  <title>Tính thú cưỡi Gunny</title>
+ 
 </head>
 <body>
 
@@ -146,17 +88,7 @@
       <div class="result" id="resultDate"></div>
     </div>
 
-    <!-- Cột phải: chỉ số -->
-    <div class="stats-box">
-      <h3>🐎 Chỉ số Thú Cưỡi Max LV</h3>
-      <p>⚔️ Sát Thương: <b>409</b></p>
-      <p>🛡️ Hộ Giáp: <b>818</b></p>
-      <p>❤️ HP: <b>16330</b></p>
-      <p>✨ Ma Công: <b>1278</b></p>
-      <p>❄️ Ma Kháng: <b>1278</b></p>
-    </div>
-  </div>
-
+    
   <script>
     const data = {
       sao1: [0,4,5,6,7,10,12,14,16,19,23],     

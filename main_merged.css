@@ -1,0 +1,372 @@
+/* =========================================
+   Gunny Toolkit - Unified Stylesheet (Optimized v5 - Alignment Focus)
+   Light (default) / Dark Mode (toggle)
+   ========================================= */
+
+/* -----------------------------------------
+   I. RESET & BASE STYLES
+   ----------------------------------------- */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Segoe UI', Arial, sans-serif;
+  background: #f8f9fa;
+  color: #222;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 100vh;
+  padding: 20px;
+  transition: background 0.3s, color 0.3s;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* -----------------------------------------
+   II. CONTAINER & BOX
+   ----------------------------------------- */
+.container {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 20px;
+  padding: 0;
+  max-width: 1000px; 
+}
+
+.left,
+.right,
+.box,
+.card {
+  flex: 1 1 auto;
+  max-width: 480px;
+  background: #fff;
+  border: 1px solid #ccc;
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  transition: background 0.3s, box-shadow 0.3s, transform 0.3s;
+  
+  text-align: left; 
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  min-height: unset; 
+}
+
+.box:hover,
+.card:hover {
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.15);
+  transform: translateY(-2px);
+}
+
+/* -----------------------------------------
+   III. HEADING
+   ----------------------------------------- */
+h1, h2, h3, h4 {
+  color: #1976d2;
+  text-align: center; 
+  margin-bottom: 15px;
+}
+
+/* -----------------------------------------
+   IV. RADIO MODE (Giữ nguyên căn giữa)
+   ----------------------------------------- */
+.mode {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 18px;
+  margin: 10px 0 15px;
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: #333;
+}
+
+.mode label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.mode input[type="radio"] {
+  accent-color: #1976d2;
+  transform: scale(1.1);
+}
+
+/* -----------------------------------------
+   V. INPUT & LABEL ALIGNMENT (ĐÃ TỐI ƯU HÓA)
+   ----------------------------------------- */
+
+/* Label chung (đã ẩn text input width để input thẳng hàng) */
+label {
+  display: flex;
+  align-items: center;
+  /* KÉO VỀ SÁT LỀ TRÁI VÀ CỐ ĐỊNH KHOẢNG CÁCH */
+  padding-left: 0; 
+  gap: 8px;
+  margin: 6px 0;
+  font-size: 0.95rem;
+  color: #333;
+  /* Dùng min-width để ép tên label có cùng độ rộng, giúp input thẳng hàng */
+  min-width: 150px; /* Điều chỉnh giá trị này nếu tên label quá dài/ngắn */
+  justify-content: space-between; /* Đẩy input ra sát lề phải của container label */
+}
+
+/* Điều chỉnh riêng cho input để chúng không bị thụt vào */
+label > input[type="number"],
+label > input[type="text"],
+label > select {
+  /* Cho input co lại để label có thể chiếm đủ min-width */
+  width: 120px;
+  flex-shrink: 0;
+}
+
+/* Loại bỏ min-width cho label trong mode radio vì nó không cần thẳng input */
+.mode label {
+  min-width: unset;
+  justify-content: flex-start;
+}
+
+input[type="number"],
+input[type="text"],
+select {
+  padding: 6px 10px;
+  border-radius: 6px;
+  border: 1px solid #bbb;
+  background: #f8f8f8;
+  color: #222;
+  font-size: 0.9em;
+  transition: 0.25s;
+}
+
+input:focus,
+select:focus {
+  outline: none;
+  border-color: #1976d2;
+  box-shadow: 0 0 4px rgba(25, 118, 210, 0.4);
+}
+
+/* Form controls (cho các hàng input) */
+.form-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+/* -----------------------------------------
+   VI. BUTTONS
+   ----------------------------------------- */
+button {
+  padding: 8px 16px;
+  border: none;
+  border-radius: 25px;
+  background: linear-gradient(135deg, #2196f3, #42a5f5);
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+button:hover {
+  background: linear-gradient(135deg, #42a5f5, #64b5f6);
+  transform: translateY(-2px);
+}
+
+.btn-group {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 15px;
+}
+
+/* -----------------------------------------
+   VII. TABS
+   ----------------------------------------- */
+.tabs {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 15px;
+}
+
+.tab-btn {
+  flex: 1;
+  text-align: center;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+  background: #e9ecef;
+  color: #333;
+  font-weight: 500;
+  cursor: pointer;
+  transition: 0.25s;
+  max-width: 200px;
+}
+
+.tab-btn:hover {
+  background: #dfe6ee;
+}
+
+.tab-btn.active {
+  background: #1976d2;
+  color: #fff;
+  border-color: #1565c0;
+  box-shadow: 0 0 6px rgba(25, 118, 210, 0.4);
+}
+
+.tab-content {
+  display: none;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+}
+
+.tab-content.active {
+  display: flex;
+}
+
+/* -----------------------------------------
+   VIII. RESULT (KẾT QUẢ CĂN TRÁI VÀ THẲNG HÀNG)
+   ----------------------------------------- */
+.result {
+  text-align: left;
+  background: #f3f8ff;
+  border-left: 5px solid #1976d2;
+  border-radius: 8px;
+  padding: 10px 14px;
+  
+  /* Giúp kết quả thẳng hàng với các label khác */
+  margin-top: 14px; 
+  margin-bottom: 14px; /* Thêm margin dưới cho thẳng hàng với nút */
+  
+  white-space: pre-line;
+  word-break: break-word;
+  
+  width: auto;
+  max-width: 100%;
+  min-height: unset; 
+  max-height: 300px;
+  overflow-y: auto;
+  
+  align-self: flex-start;
+  flex-grow: 0;
+}
+
+.result b,
+.right .stat-block strong {
+  color: #e65100;
+}
+
+/* -----------------------------------------
+   IX. DARK MODE
+   ----------------------------------------- */
+.dark-mode {
+  background: #121212;
+  color: #e0e0e0;
+}
+
+.dark-mode .container,
+.dark-mode .left,
+.dark-mode .right,
+.dark-mode .box,
+.dark-mode .card {
+  background: #1e1e1e;
+  border-color: #333;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.4);
+}
+
+.dark-mode input,
+.dark-mode select {
+  background: #222;
+  border-color: #555;
+  color: #e0e0e0;
+}
+
+.dark-mode h1, 
+.dark-mode h2 {
+  color: #90caf9;
+}
+
+.dark-mode button {
+  background: linear-gradient(135deg, #2196f3, #1976d2);
+}
+
+.dark-mode .result {
+  background: #1e1e1e;
+  border-left-color: #64b5f6;
+  color: #e3f2fd;
+}
+
+.dark-mode .tab-btn {
+  background: #2a2a2a;
+  border-color: #444;
+  color: #e0e0e0;
+}
+
+.dark-mode .tab-btn.active {
+  background: #2196f3;
+  border-color: #1976d2;
+}
+
+.dark-mode .mode {
+  color: #e0e0e0;
+}
+.dark-mode label {
+  color: #ccc;
+}
+
+
+/* -----------------------------------------
+   X. RESPONSIVE (ĐIỀU CHỈNH ALIGNMENT TRÊN MOBILE)
+   ----------------------------------------- */
+@media (max-width: 768px) {
+  .container {
+    flex-direction: column;
+    align-items: center;
+    gap: 15px;
+  }
+
+  .left, .right, .box, .card {
+    width: 95%;
+    max-width: 95%; 
+    margin: 0;
+  }
+  
+  /* HỦY CỐ ĐỊNH KÍCH THƯỚC LABEL TRÊN MOBILE */
+  label {
+    min-width: unset;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 4px 0;
+  }
+
+  input[type="number"],
+  input[type="text"],
+  select {
+    width: 100%; 
+  }
+
+  .tab-btn {
+    max-width: 100%;
+  }
+
+  .btn-group {
+    flex-wrap: wrap;
+  }
+}

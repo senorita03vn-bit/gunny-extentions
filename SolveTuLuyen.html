@@ -2,105 +2,8 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8">
+   <link rel="stylesheet" href="main_merged.css" />
   <title>Nước Tu Luyện</title>
-  <style>
-    body {
-      margin: 0;
-      font-family: Arial, sans-serif;
-      background: #ffffff;
-      color: #222;
-    }
-    .container {
-      display: flex;
-      padding: 20px;
-      gap: 20px;
-    }
-    .left, .right {
-      flex: 1;
-      background: #f8f9fa;
-      padding: 20px;
-      border-radius: 10px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-      border: 1px solid #e0e0e0;
-    }
-    h2 {
-      margin-top: 0;
-      color: #1976d2;
-    }
-    label {
-      display: block;
-      margin: 10px 0;
-      color: #333;
-    }
-    input {
-      padding: 6px;
-      border-radius: 6px;
-      border: 1px solid #ccc;
-      background: #fff;
-      color: #000;
-      width: 100%;
-      box-sizing: border-box;
-    }
-    button {
-      margin-top: 10px;
-      padding: 8px 14px;
-      background: #4CAF50;
-      color: #fff;
-      border: none;
-      border-radius: 6px;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-    button:hover {
-      background: #45a049;
-      transform: scale(1.03);
-    }
-    .result {
-      margin-top: 15px;
-      font-weight: bold;
-      color: #1976d2;
-      white-space: pre-line;
-    }
-    .stat-block {
-      line-height: 1.6;
-      color: #333;
-    }
-    .stat-block strong {
-      color: #e65100;
-    }
-    .tabs { 
-      display: flex; 
-      gap: 10px; 
-      margin-bottom: 15px; 
-    }
-    .tab-btn {
-      flex: 1;
-      padding: 8px;
-      background: #e0e0e0;
-      border-radius: 6px;
-      cursor: pointer;
-      text-align: center;
-      color: #333;
-      border: 1px solid #ccc;
-      transition: all 0.2s ease;
-    }
-    .tab-btn:hover {
-      background: #d5d5d5;
-    }
-    .tab-btn.active {
-      background: #1976d2;
-      color: #fff;
-      font-weight: bold;
-      border-color: #1565c0;
-    }
-    .tab-content { display: none; }
-    .tab-content.active { display: block; }
-    .btn-group { 
-      display: flex; 
-      gap: 10px; 
-      margin-top: 10px; 
-    }
-  </style>
 </head>
 <body>
   <div class="container">
@@ -140,7 +43,7 @@
 
       <!-- Chế độ 3 -->
       <div id="mode3" class="tab-content">
-        <label>Điểm Boss: <input id="bossPoints" type="number" value="3100000"></label>
+        <label>Điểm Boss: <input id="bossPoints" type="number" value="3800000"></label>
         <div class="btn-group">
           <button onclick="calcBuy()">Tính</button>
           <button onclick="resetMode3()">Đặt Lại</button>
@@ -149,21 +52,7 @@
       </div>
     </div>
 
-    <!-- BÊN PHẢI -->
-    <div class="right">
-      <h2>Hóa Thần Bậc 2 LV5</h2>
-      <div class="stat-block">
-        <div><strong>Tấn Công: </strong>1330</div>
-        <div><strong>Phòng Thủ: </strong>1512</div>
-        <div><strong>Nhanh Nhẹn: </strong>1235</div>
-        <div><strong>May Mắn: </strong>1512</div>
-        <div><strong>Ma Công: </strong>1323</div>
-        <div><strong>Ma Kháng: </strong>1464</div>
-        <div><strong>HP: </strong>8087</div>
-      </div>
-    </div>
-  </div>
-
+    
 <script>
 /* Giữ nguyên toàn bộ logic */
 function switchTab(tabId){
@@ -258,7 +147,7 @@ function resetMode2(){
   document.getElementById("resultExp").innerText = "";
 }
 function resetMode3(){
-  document.getElementById("bossPoints").value = 3200000;
+  document.getElementById("bossPoints").value = 3800000;
   document.getElementById("resultBuy").innerText = "";
 }
 </script>

@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <title>Sự kiện</title>
 <style>
+/* CSS giữ nguyên phần bố cục */
 body { 
     margin: 0; 
     font-family: Arial, sans-serif; 
@@ -42,11 +43,13 @@ h2 {
     transition: all 0.3s ease;
     position: relative; 
     border: 1px solid #e0e0e0;
+    cursor: pointer; 
 }
 .event-card:hover { 
     transform: translateY(-4px);
     box-shadow: 0 4px 12px rgba(0,0,0,0.2);
     background: #fff;
+    z-index: 999; 
 }
 .event-card h3 { 
     color: #1565c0; 
@@ -81,7 +84,7 @@ h2 {
     cursor: not-allowed;
 }
 
-/* Tooltip sáng */
+/* Tooltip Sáng */
 .tooltip {
     visibility: hidden;
     opacity: 0;
@@ -91,29 +94,38 @@ h2 {
     text-align: left;
     border-radius: 6px;
     padding: 10px;
-    position: absolute;
+    position: fixed; 
     z-index: 99999;
-    bottom: 120%;
-    left: 50%;
-    margin-left: -110px;
     transition: opacity 0.3s;
-    box-shadow: 0 3px 12px rgba(0,0,0,0.2);
+    box-shadow: 0 3px 12px rgba(0,0,0,0.3);
     border: 1px solid #ddd;
-}
+    /* FIX LỖI NHẤP NHÁY: Tooltip không chặn sự kiện chuột */
+    **pointer-events: none;** }
+
+/* Mũi tên mặc định (dưới) */
 .tooltip::after {
     content: "";
     position: absolute;
-    top: 100%;
+    top: 100%; 
     left: 50%;
     margin-left: -5px;
     border-width: 5px;
     border-style: solid;
-    border-color: #fff transparent transparent transparent;
+    border-color: #fff transparent transparent transparent; 
 }
-.task-item:hover .tooltip {
+
+/* Mũi tên khi ở vị trí TRÊN */
+.tooltip.top-position::after {
+    top: auto; 
+    bottom: -10px; 
+    border-color: transparent transparent #fff transparent; 
+}
+
+.tooltip.show { 
     visibility: visible;
     opacity: 1;
 }
+
 .tooltip-list {
     list-style-type: none;
     padding: 0;
@@ -128,17 +140,24 @@ h2 {
     border-bottom: none;
 }
 
-/* Tooltip nổi bật */
-.event-card {
-    position: relative;
-    overflow: visible;
-    z-index: 1;
+/* Grid cho sự kiện khác */
+#otherEventsGrid {
+    display: grid; 
+    grid-template-columns: repeat(4, 1fr); 
+    gap: 10px; 
+    max-width: 1000px; 
+    margin: 20px auto 0; 
 }
-.event-card:hover {
-    z-index: 999;
+.section-header {
+    grid-column: 1 / -1; 
+    text-align: center;
+    color: #d32f2f;
+    margin-top: 15px;
+    margin-bottom: 5px;
+    font-size: 1.5em;
+    font-weight: bold;
 }
 </style>
-
 </head>
 <body>
 <div id="currentDate"></div>
@@ -152,7 +171,11 @@ h2 {
 </div>
 
 <div class="events-grid" id="eventsGrid"></div>
- 
+
+<div class="events-grid" id="otherEventsGrid">
+    <h2 class="section-header">Các Sự Kiện Khác</h2>
+</div>
+  
 <script>
     
 // Phó Bản Nguyên Tố
@@ -175,7 +198,7 @@ const elementalDungeon = {
         return contentMap[day] || "";
     },
     tooltip: [
-          
+            
             "Thứ 2: Kiến + Pháo Đài",
             "Thứ 3: Gà Con + Đấu Trường",
             "Thứ 4: Phế Tích + Đấu Trường",
@@ -193,14 +216,25 @@ const storyDungeon = {
     description: "Luân phiên 4 tuần (reset Thứ 2)",
     days:[0,1,2,3,4,5,6],
     times:[{start:"00:00", end:"23:59"}],
+    baseMonday: new Date(2025, 8, 8), // 8/9/2025
+    cycle: ["Chương 2 - Gà Con", "Chương 3 - Vua Gà", "Chương 4 - Tà Thần", "Chương 1 - Kiến Ma"],
     getWeeklyContent: function(date){
-        const baseMonday = new Date(2025, 8, 8); 
-        const dayStart = new Date(date.getFullYear(), date.getMonth(), date.getDate());
-        const diffMs = dayStart - baseMonday;
-        const weekOffset = Math.floor(diffMs / (7*24*60*60*1000));
-        const cycle = ["Chương 2 - Gà Con", "Chương 3 - Vua Gà", "Chương 4 - Tà Thần", "Chương 1 - Kiến Ma"];
-        const index = ((weekOffset % 4) + 4) % 4;
-        return cycle[index];
+        // Để tính toán chu kỳ 4 tuần, ta cần tìm ngày Thứ Hai của tuần đang xem
+        const dayOfWeek = date.getDay(); // 0=CN, 1=T2, ...
+        const diffToMonday = dayOfWeek === 0 ? -6 : 1 - dayOfWeek; // Tính toán về thứ 2
+        
+        const monday = new Date(date);
+        monday.setDate(date.getDate() + diffToMonday);
+        monday.setHours(0, 0, 0, 0); // Đảm bảo đúng 0 giờ
+
+        const baseMondayCopy = new Date(this.baseMonday);
+        baseMondayCopy.setHours(0, 0, 0, 0);
+
+        const diffMs = monday.getTime() - baseMondayCopy.getTime();
+        const weekOffset = Math.floor(diffMs / (7 * 24 * 60 * 60 * 1000));
+        
+        const index = ((weekOffset % this.cycle.length) + this.cycle.length) % this.cycle.length;
+        return this.cycle[index];
     },
     tooltip: [
         "Rớt: Điểm, Mảnh Linh Lực",
@@ -208,22 +242,12 @@ const storyDungeon = {
     ]
 };
 
-// gửi xu
-const deposits = [
-    { 
-        name: "Gửi",
-        isBankDeposit: true,
-        depositAmount: 20000,
-        startDate: '2025-09-30',
-        termDays: 150,
-        tooltip: [
-            "150 Ngày: 18000 Xu Khóa",
-            "Rút Sớm: 12 Xu Khóa/Ngày"
-        ]
-    },
-];
+// **********************************************
+// FIX LỖI 1: Khai báo mảng deposits để tránh ReferenceError
+// **********************************************
+const deposits = []; 
 
-// Danh sách sự kiện
+// Danh sách sự kiện cố định/theo lịch
 const events = [
     { 
         name: "Đua Xe Gà", type: "weekly", description: "Thứ 5 Đến Chủ Nhật", days:[4,5,6,0],
@@ -234,15 +258,11 @@ const events = [
             "TOP 4: Mảnh Tượng x4, Ngọc Thú LV1 x6"
         ]
     },
-        { 
-        name: "Thám Hiểm Lục Địa", type: "weekly", description: "Mỗi ngày", days:[4,5,6,0,1,2,3],
+
+    { 
+        name: "Ghép Cặp", type: "weekly", description: "Thứ 5, Thứ 6, Thứ 7", days:[4,5,6],
         tooltip: [
-            "18:00 - 22:00: Nhận 10 Lượt"
-        ]
-    },
-    {  name: "Ghép Cặp", type: "weekly", description: "Thứ 5, Thứ 6, Thứ 7", days:[4,5,6],
-        tooltip: [
-              "Nhận Châu Báu LV15"
+            "Nhận Châu Báu LV15"
         ]
     },
     { 
@@ -270,7 +290,6 @@ const events = [
             "Phó Bản: Max 350, 10/Ván"
         ]
     },
-    
     { 
         name: "Trường Học Gà", type: "weekly", description: "Thứ 3, 5, 7, Chủ Nhật", days:[2,4,6,0], 
         times:[{ start:"19:30", end:"20:00"}],
@@ -294,8 +313,8 @@ const events = [
         ]
     },
     { 
-        name: "Đấu Trường Không Gian", type: "weekly", description: "Mỗi ngày", days:[0,1,2,3,4,5,6], 
-        times:[{ start: "08:00", end: "10:00" },{ start: "17:00", end: "19:00" },{ start: "21:00", end: "22:00" }],
+        name: "Đấu Không Gian", type: "weekly", description: "Mỗi ngày", days:[0,1,2,3,4,5,6], 
+        times:[{ start: "08:00", end: "10:00" },{ start: "16:00", end: "18:00" },{ start: "21:00", end: "22:00" }],
         tooltip: [
             "Kill 1: Quả Hồn Sơ X20, Mã Não X1, Đá Ma Ngọc X100, Mảnh Chiến Kỹ X15, Vé Vật Tổ X200, 50 Hoạt Bát, 50 Xu Khóa, Sổ Thám Hiểm Đồng"
         ]
@@ -330,7 +349,7 @@ const events = [
         ]
     },
         { 
-        name: "Nhận Rương Thời Gian", type: "weekly", description: "Mỗi Ngày", days:[0,1,2,3,4,5,6],
+        name: "Rương, Thám Hiểm", type: "weekly", description: "Mỗi Ngày", days:[0,1,2,3,4,5,6],
         tooltip: [
             "Nhận 110 Đá Cường Hóa, 5 HT5",
             "5 Phút: Đá Cường Hóa X10, Rương Cấp 1 ",
@@ -340,11 +359,12 @@ const events = [
             "30 Phút: Đá Cường Hóa X25, Rương Cấp 5, HT5 X3, CBTT X1 "
         ]
     },
+    
     { 
         name: "Chiêm Tinh, Nông Trại", type: "weekly", description: "Mỗi Ngày", days:[0,1,2,3,4,5,6],
         tooltip: [
-              "Nuôi Thú, Nuôi Cá, Ủy Thác",
-              "Chiêm Tinh, Treo Thưởng, Guild",
+            "Nuôi Thú, Nuôi Cá, Ủy Thác",
+            "Chiêm Tinh, Treo Thưởng, Guild",
         ]
     },
 
@@ -359,20 +379,52 @@ const events = [
     { 
         name: "Kho Báu Tuần", type: "biweekly-group1", description: "Cả Tuần", days:[0,1,2,3,4,5,6],
         tooltip: [
-            "1 Lần: Đá Huyền Thú X50,  Ngọc Thú LV1 x10, Hộp Hồn Vừa X10",
-            "2 Lần: Đá Huyền Thú X100,  Ngọc Thú LV1 x10, Hộp Hồn Vừa X30",
-            "3 Lần: Đá Huyền Thú X150,  Ngọc Thú LV1 x10, Hộp Hồn Vừa X50"]
+            "1 Lần: Đá Huyền Thú X50, Ngọc Thú LV1 x10, Hộp Hồn Vừa X10",
+            "2 Lần: Đá Huyền Thú X100, Ngọc Thú LV1 x10, Hộp Hồn Vừa X30",
+            "3 Lần: Đá Huyền Thú X150, Ngọc Thú LV1 x10, Hộp Hồn Vừa X50"]
     },
-       { 
-        name: "Kho Báu Hắc Ám", type: "biweekly-group2", description: "Cả Tuần", days:[0,1,2,3,4,5,6],
+    
+    { 
+        name: "Sử Dụng Vật Phẩm", type: "biweekly-group2",description: "Cả Tuần", days:[0,1,2,3,4,5,6],
+        tooltip: [
+            "1500 Vật Tế Cao = Hoàn 300",
+            "1500 Thuốc Thú = Hoàn 300"
+        ]
+    },
+
+        { 
+        name: "X16 xu khóa", type: "monthly", description: "Thứ 2, 3, 4", days:[1,2,3],
+        tooltip: ["Thứ 2, Thứ 2, Thứ 4 Cuối Cùng Của Tháng",
+                  "960 Items, 1600 Ngọc EXP, 16000 Xu Khóa"
+                  ]
+    }, 
+    
+];
+
+// Danh sách sự kiện KHÔNG CỐ ĐỊNH nhưng có ngày/giờ
+const otherEvents = [
+    { 
+        name: "Kho Báu Hắc Ám",  type: "weekly",
+        description: "Cả Tuần",
+        days: [0, 1, 2, 3, 4, 5, 6], 
+        times: [{start: "00:00", end: "23:59"}], 
         tooltip: [
             "Quay 10 Lượt",
             "Đổi Xe Không Gian",
-            "Đối Pet 4*"       
-    ]
+            "Đối Pet 4*"        
+        ]
+    },
+      { 
+        name: "Tôi Là Boss",  type: "weekly",
+        description: "Cả Tuần",
+        days: [0, 1, 2, 3, 4, 5, 6], 
+        times: [{start: "18:00", end: "21:59"}], 
+        tooltip: [
+            "Quà Gunner: Đá Manh Hoá X10, Mũi Khoan LV1 X40, Đá Đúc Hồn X10, Nước Tu Thuộc Tính LV1 X30"        
+        ]
     },
     { 
-        name: "Bảo Vệ Đậu Ma", type: "biweekly-group1", description: "Cả Tuần", days:[0,1,2,3,4,5,6], 
+        name: "Bảo Vệ Đậu Ma", type: "weekly", description: "Cả Tuần", days:[0,1,2,3,4,5,6], 
         times:[{start:"10:00", end:"23:59"}],
         tooltip: [
             "21 Ải: Rương Tùy Chọn Đồng",
@@ -381,7 +433,26 @@ const events = [
         ]
     },
     { 
-        name: "Gà Tìm Lối Thoát", type: "biweekly-group2", description: "Cả Tuần", days:[4,5,6,0], 
+        name: "Đấu Sinh Tồn", type: "weekly",description: "Cả Tuần", days:[0,1,2,3,4,5,6],
+       times:[{ start: "18:00", end: "22:00" }],
+        tooltip: [
+        "Quà LV4 - 16 Turns: Quả Hồn Sơ X170, Vật Tế Thấp X170, Nến X50, Nước Tu Thuộc Tính LV1 X17",
+           "Quà LV3: Vật Tế Thấp X170, Nến X50, Nước Tu Thuộc Tính LV1 X170 ",
+           "Quà LV2: Vật Tế Thấp X170, Nến X50",
+           "Quà LV1: Vật Tế Thấp X170",
+        ]
+    },
+    { 
+        name: "Gà Con Mạo Hiểm", type: "weekly",description: "Cả Tuần", days:[0,1,2,3,4,5,6],
+       times:[{ start: "00:00", end: "22:00" }],
+        tooltip: [
+            "10 Ô: Đá Linh Hồn X20, Đồng X10, Mũi Khoan LV1 X20",
+            "25 Ô: Da Thú X20, Đá Manh Hóa X14, Vật Tế Cao X10",
+            "50 Ô: Đá Tăng Sao LV1 X4, Đá Huyền Thú X50, Đá Phong Ấn X1"
+        ]
+    },
+    { 
+        name: "Gà Tìm Lối Thoát", type: "weekly", description: "Thứ 5, Thứ 6, Thứ 7, Chủ Nhật", days:[4,5,6,0], 
         times:[{start:"09:00", end:"21:00"}],
         tooltip: [
             "Ải Đơn: Ngọc EXP x20, Nước Nguyên Tố LV1 x40",
@@ -391,48 +462,51 @@ const events = [
             "10 lần: Thuốc Thú x100, Ngọc Thú LV1 x75, Ngẫu Nhiên (Đá Linh Hồn x100, Châu Báu Chúc Phúc Thuộc Tính x1)",
             "Tham gia: Ngọc Thú LV1 x100, Nước Nguyên Tố Cấp 2 x20",
         ]
-    },
-    { 
-        name: "Bói Thẻ", type: "biweekly-group1", description: "Cả Tuần", days:[0,1,2,3,4,5,6],
-        tooltip: []
-    },
-    { 
-        name: "Sử Dụng Vật Phẩm", type: "biweekly-group2",description: "Cả Tuần", days:[0,1,2,3,4,5,6],
-        tooltip: [
-            "1500 Vật Tế Cao = Hoàn 300",
-            "1500 Thuốc Thú = Hoàn 300"
-        ]
-    },
-    { 
-        name: "X16 xu khóa", type: "monthly", description: "Thứ 2, 3, 4", days:[1,2,3],
-        tooltip: ["Thứ 2, Thứ 2, Thứ 4 Cuối Cùng Của Tháng",
-                 "960 Items, 1600 Ngọc EXP, 16000 Xu Khóa"
-                 ]
     }
+        
 ];
 
 events.push(elementalDungeon);
 events.push(storyDungeon);
 
 let currentDateOffset = 0;
+// Sử dụng ngày cố định để tránh lỗi lệch múi giờ khi thao tác với Date
+let viewedDate = new Date(); 
+viewedDate.setHours(0, 0, 0, 0); // Đặt lại 0 giờ để chuẩn hóa
+
 const firstThursday = new Date(2025, 8, 11);
 
 // kiểm tra sự kiện 2 tuần
 function isBiweeklyEventToday(ev, today){
     const dayStart = new Date(today.getFullYear(), today.getMonth(), today.getDate());
-    const diffMs = dayStart - firstThursday;
+    dayStart.setHours(0, 0, 0, 0); // Chuẩn hóa về 0 giờ
+
+    const firstThursdayCopy = new Date(firstThursday);
+    firstThursdayCopy.setHours(0, 0, 0, 0);
+
+    const diffMs = dayStart.getTime() - firstThursdayCopy.getTime();
     const weekOffset = Math.floor(diffMs / (7*24*60*60*1000));
 
     let groupStart;
+    let baseWeekOffset;
+
+    // Tính toán tuần bắt đầu của nhóm 1
     if(ev.type==="biweekly-group1") {
-        groupStart = new Date(firstThursday.getTime() + 2*7*24*60*60*1000* Math.floor(weekOffset/2));
-    } else if(ev.type==="biweekly-group2") {
-        groupStart = new Date(firstThursday.getTime() + 7*24*60*60*1000 + 2*7*24*60*60*1000* Math.floor(weekOffset/2));
+        baseWeekOffset = 2 * Math.floor(weekOffset / 2);
+    } 
+    // Tính toán tuần bắt đầu của nhóm 2
+    else if(ev.type==="biweekly-group2") {
+        baseWeekOffset = 2 * Math.floor((weekOffset - 1) / 2) + 1;
     } else return false;
+
+    groupStart = new Date(firstThursdayCopy.getTime() + baseWeekOffset * 7 * 24 * 60 * 60 * 1000);
+    groupStart.setHours(0, 0, 0, 0); // Chuẩn hóa
 
     let groupEnd = new Date(groupStart.getTime());
     groupEnd.setDate(groupEnd.getDate()+6); 
-    return dayStart>=groupStart && dayStart<=groupEnd;
+    groupEnd.setHours(23, 59, 59, 999); // Chuẩn hóa
+
+    return dayStart.getTime() >= groupStart.getTime() && dayStart.getTime() <= groupEnd.getTime();
 }
 
 // Lấy sự kiện hôm nay
@@ -452,11 +526,21 @@ function getEventsForDate(date){
             const month = date.getMonth();
             const lastDay = new Date(year, month+1, 0);
             let lastMonday = new Date(lastDay);
+            // Tìm Thứ Hai cuối cùng của tháng
             while(lastMonday.getDay()!==1) lastMonday.setDate(lastMonday.getDate()-1);
-            const eventDays = [new Date(lastMonday), new Date(lastMonday), new Date(lastMonday)];
-            eventDays[1].setDate(eventDays[0].getDate()+1);
-            eventDays[2].setDate(eventDays[0].getDate()+2);
-            show = eventDays.some(d => d.toDateString() === date.toDateString());
+            lastMonday.setHours(0, 0, 0, 0); // Chuẩn hóa
+            
+            const eventDays = [new Date(lastMonday)];
+            const lastTuesday = new Date(lastMonday); lastTuesday.setDate(lastTuesday.getDate()+1);
+            const lastWednesday = new Date(lastMonday); lastWednesday.setDate(lastWednesday.getDate()+2);
+
+            eventDays.push(lastTuesday, lastWednesday);
+            
+            show = eventDays.some(d => 
+                d.getFullYear() === date.getFullYear() && 
+                d.getMonth() === date.getMonth() && 
+                d.getDate() === date.getDate()
+            );
         }
         else if(ev.type==="weekly-daily" && ev.getDailyContent) {
             show=true;
@@ -469,24 +553,121 @@ function getEventsForDate(date){
     return todayEvents;
 }
 
+// ----------------------------------------------------
+// Định vị Tooltip Thông Minh
+// ----------------------------------------------------
+
+/**
+ * Tính toán và định vị tooltip sao cho nó không bị cắt bởi viewport.
+ * @param {HTMLElement} card - Thẻ event-card kích hoạt tooltip.
+ * @param {HTMLElement} tooltip - Thẻ tooltip cần định vị.
+ */
+function positionSmartTooltip(card, tooltip) {
+    // Lấy tọa độ và kích thước của thẻ sự kiện so với viewport
+    const cardRect = card.getBoundingClientRect();
+    const tooltipHeight = tooltip.offsetHeight;
+    const padding = 10; // Khoảng đệm an toàn
+
+    // --- Tính toán vị trí DƯỚI (Bottom) ---
+    const spaceBelow = window.innerHeight - cardRect.bottom; 
+    
+    if (spaceBelow >= tooltipHeight + padding) {
+        tooltip.classList.remove('top-position');
+        tooltip.style.top = (cardRect.bottom + 10) + 'px'; 
+    } 
+    
+    // --- Tính toán vị trí TRÊN (Top) ---
+    else {
+        const spaceAbove = cardRect.top;
+        
+        if (spaceAbove >= tooltipHeight + padding || spaceBelow < padding) {
+            tooltip.classList.add('top-position');
+            tooltip.style.top = (cardRect.top - tooltipHeight - 10) + 'px';
+        } 
+        
+        // --- Vị trí MẶC ĐỊNH (Bottom) ---
+        else {
+            tooltip.classList.remove('top-position');
+            tooltip.style.top = (cardRect.bottom + 10) + 'px'; 
+        }
+    }
+    
+    // Định vị ngang
+    tooltip.style.left = (cardRect.left + cardRect.width / 2) + 'px';
+    tooltip.style.transform = 'translateX(-50%)';
+}
+
+// ----------------------------------------------------
+// Thêm sự kiện Tooltip vào DOM
+// ----------------------------------------------------
+
+function addTooltipEvents(card, tooltip, evName) {
+    // 1. Thêm sự kiện MouseOver
+    card.addEventListener('mouseover', (e) => {
+        // Lấy lại tooltip vì nó không nằm trong thẻ card nữa
+        const activeTooltip = document.querySelector(`.tooltip[data-event-name="${evName}"]`);
+        if (!activeTooltip) return;
+
+        positionSmartTooltip(card, activeTooltip);
+        activeTooltip.classList.add('show');
+    });
+
+    // 2. Thêm sự kiện MouseOut
+    card.addEventListener('mouseout', () => {
+        const activeTooltip = document.querySelector(`.tooltip[data-event-name="${evName}"]`);
+        if (!activeTooltip) return;
+        activeTooltip.classList.remove('show');
+    });
+}
+
+// ----------------------------------------------------
+// Hàm Render chính
+// ----------------------------------------------------
+
 // Render sự kiện
 function renderEvents(currentDate){
     const todayBtn = document.getElementById('todayBtn');
     if(currentDateOffset === 0) todayBtn.disabled = true; else todayBtn.disabled = false;
 
     const eventsGrid = document.getElementById('eventsGrid');
+    const otherEventsGrid = document.getElementById('otherEventsGrid'); 
     const todaySummary = document.getElementById('todaySummary');
     eventsGrid.innerHTML='';
+    otherEventsGrid.innerHTML=`<h2 class="section-header">Các Sự Kiện Khác</h2>`; 
+    
+    // Xóa tất cả tooltips cũ trước khi render mới
+    document.querySelectorAll('.tooltip').forEach(t => t.remove());
+
     const now = new Date();
 
     const todaysEvents = getEventsForDate(currentDate);
+    
+    // Lọc sự kiện 2 tuần
+    const isGroup1Active = isBiweeklyEventToday({ type: "biweekly-group1" }, currentDate);
+    const isGroup2Active = isBiweeklyEventToday({ type: "biweekly-group2" }, currentDate);
+
+    let filteredOtherEvents = otherEvents.filter(ev => {
+        if (ev.type === "biweekly-group1") return isGroup1Active;
+        if (ev.type === "biweekly-group2") return isGroup2Active;
+        // Giữ lại các sự kiện không có type biweekly
+        return ev.type !== "biweekly-group1" && ev.type !== "biweekly-group2"; 
+    });
+
+
     const allEvents = [...deposits, ...todaysEvents];
-    if(todaysEvents.length===0) todaySummary.textContent="Hôm nay không có sự kiện nào";
-    else todaySummary.textContent="";
+    
+    // Hiển thị tóm tắt hôm nay cho sự kiện cố định/theo lịch
+    if(todaysEvents.length===0 && deposits.length === 0) {
+        todaySummary.textContent="Hôm nay không có sự kiện nào theo lịch";
+    }
+    else {
+        todaySummary.textContent="";
+    }
 
     let displayEvents = [];
     allEvents.forEach(ev=>{
         if (ev.isBankDeposit) {
+            // Logic tính tiền gửi giữ nguyên
             const { depositAmount, startDate, termDays } = ev;
             const start = new Date(startDate);
             const timeDiff = currentDate.getTime() - start.getTime();
@@ -506,9 +687,14 @@ function renderEvents(currentDate){
             } else {
                 const matureDate = new Date(start);
                 matureDate.setDate(start.getDate() + termDays);
-                if (currentDate.toDateString() === matureDate.toDateString()) {
+                matureDate.setHours(0, 0, 0, 0); // Chuẩn hóa
+                
+                const currentDateNormalized = new Date(currentDate);
+                currentDateNormalized.setHours(0, 0, 0, 0); // Chuẩn hóa
+
+                if (currentDateNormalized.getTime() === matureDate.getTime()) {
                     finalInterest = (depositAmount * rate * termDays);
-                } else if (currentDate > matureDate) {
+                } else if (currentDateNormalized.getTime() > matureDate.getTime()) {
                     finalInterest = (depositAmount * rate * termDays);
                 } else {
                     finalInterest = (depositAmount * rate * daysPassed) * (1 - discount);
@@ -522,82 +708,160 @@ function renderEvents(currentDate){
             });
         } else {
             let timesArray = ev.times || [{ start: "00:00", end: "23:59"}];
-            let closestTime = timesArray.find(t=>{
-                const [sh,sm]=t.start.split(":").map(Number);
-                const [eh,em]=t.end.split(":").map(Number);
-                const startDate = new Date(currentDate); startDate.setHours(sh,sm,0,0);
-                const endDate = new Date(currentDate); endDate.setHours(eh,em,59,999);
-                return endDate>=now;
-            }) || timesArray[timesArray.length-1];
-            const [sh,sm]=closestTime.start.split(":").map(Number);
-            const [eh,em]=closestTime.end.split(":").map(Number);
-            const eventStart = new Date(currentDate); eventStart.setHours(sh,sm,0,0);
-            const eventEnd = new Date(currentDate); eventEnd.setHours(eh,em,59,999);
-            displayEvents.push({ev, start:eventStart, end:eventEnd, time:closestTime});
+            let activeTime = null;
+            let nextTime = null;
+            let eventStart = null;
+            let eventEnd = null;
+
+            if (currentDateOffset === 0) {
+                // 1. Tìm khung giờ đang diễn ra (Active)
+                activeTime = timesArray.find(t => {
+                    const [sh, sm] = t.start.split(":").map(Number);
+                    const [eh, em] = t.end.split(":").map(Number);
+                    const start = new Date(currentDate); start.setHours(sh, sm, 0, 0);
+                    const end = new Date(currentDate); end.setHours(eh, em, 59, 999);
+                    return now >= start && now <= end;
+                });
+
+                if (activeTime) {
+                    // Nếu có khung giờ đang diễn ra
+                    const [sh, sm] = activeTime.start.split(":").map(Number);
+                    const [eh, em] = activeTime.end.split(":").map(Number);
+                    eventStart = new Date(currentDate); eventStart.setHours(sh, sm, 0, 0);
+                    eventEnd = new Date(currentDate); eventEnd.setHours(eh, em, 59, 999);
+                } else {
+                    // 2. Nếu không có khung giờ nào đang diễn ra, tìm khung giờ tiếp theo (Next)
+                    nextTime = timesArray.find(t => {
+                        const [sh, sm] = t.start.split(":").map(Number);
+                        const start = new Date(currentDate); start.setHours(sh, sm, 0, 0);
+                        return now < start; // Bắt đầu sau thời điểm hiện tại
+                    });
+
+                    if (nextTime) {
+                        const [sh, sm] = nextTime.start.split(":").map(Number);
+                        const [eh, em] = nextTime.end.split(":").map(Number);
+                        eventStart = new Date(currentDate); eventStart.setHours(sh, sm, 0, 0);
+                        eventEnd = new Date(currentDate); eventEnd.setHours(eh, em, 59, 999);
+                    } else {
+                        // 3. Nếu tất cả đã kết thúc, hiển thị khung giờ đầu tiên (hoặc mặc định)
+                        const defaultTime = timesArray[0];
+                        const [sh, sm] = defaultTime.start.split(":").map(Number);
+                        const [eh, em] = defaultTime.end.split(":").map(Number);
+                        eventStart = new Date(currentDate); eventStart.setHours(sh, sm, 0, 0);
+                        eventEnd = new Date(currentDate); eventEnd.setHours(eh, em, 59, 999);
+                        activeTime = defaultTime; // Đặt defaultTime là activeTime để sử dụng cho timeDisplay
+                    }
+                }
+            } else {
+                // Nếu không phải hôm nay, lấy khung giờ đầu tiên làm mốc sắp xếp/hiển thị
+                const defaultTime = timesArray[0];
+                const [sh, sm] = defaultTime.start.split(":").map(Number);
+                const [eh, em] = defaultTime.end.split(":").map(Number);
+                eventStart = new Date(currentDate); eventStart.setHours(sh, sm, 0, 0);
+                eventEnd = new Date(currentDate); eventEnd.setHours(eh, em, 59, 999);
+                activeTime = defaultTime;
+            }
+
+            displayEvents.push({ev, start:eventStart, end:eventEnd, time: activeTime || nextTime || timesArray[0]});
         }
     });
     
+    // Sắp xếp sự kiện cố định/theo lịch
     displayEvents.sort((a,b)=>{
         if (a.isBankDeposit && !b.isBankDeposit) return -1;
         if (!a.isBankDeposit && b.isBankDeposit) return 1;
         if (a.isBankDeposit && b.isBankDeposit) return 0;
-        const aNow = (now>=a.start && now<=a.end)?0 : (now<a.start?1:2);
-        const bNow = (now>=b.start && now<=b.end)?0 : (now<b.start?1:2);
-        if(aNow!==bNow) return aNow-bNow;
+        // Kiểm tra xem sự kiện đang diễn ra/sắp diễn ra
+        const aStatus = (currentDateOffset === 0 && now>=a.start && now<=a.end) ? 0 : 
+                            (currentDateOffset === 0 && now<a.start) ? 1 : 2;
+        const bStatus = (currentDateOffset === 0 && now>=b.start && now<=b.end) ? 0 : 
+                            (currentDateOffset === 0 && now<b.start) ? 1 : 2;
+
+        if(aStatus!==bStatus) return aStatus-bStatus;
         return a.start-b.start;
     });
 
-    displayEvents.forEach(item=>{
+    // Render sự kiện cố định/theo lịch
+    displayEvents.forEach((item, index)=>{
         const card = document.createElement('div');
         card.className='event-card';
+        // Thêm data-id để xác định thẻ khi gắn sự kiện
+        card.setAttribute('data-event-id', `main-${index}`);
 
     if (item.isBankDeposit) {
         let tooltipHtml = "";
         if (item.tooltip && item.tooltip.length > 0) {
             tooltipHtml = `
-                <div class="tooltip">
+                <div class="tooltip" data-event-name="Gửi Xu ${index}">
                     <ul class="tooltip-list">
                         ${item.tooltip.map(line => `<li>${line}</li>`).join("")}
                     </ul>
                 </div>
             `;
+            // Thêm tooltip vào body thay vì trong card
+            document.body.insertAdjacentHTML('beforeend', tooltipHtml);
+            addTooltipEvents(card, null, `Gửi Xu ${index}`);
         }
         card.innerHTML = `
             <div class="task-item">
                 <h3>${item.name} ${item.depositAmount.toLocaleString()} Xu</h3>
                 <p>${item.daysPassed} Ngày - Kỳ hạn: ${item.termDays > 0 ? item.termDays + ' Ngày' : 'Không Kỳ Hạn'}</p>
                 <p class="final-interest">Lãi ${item.finalInterest.toLocaleString()} Xu Khóa</p>
-                ${tooltipHtml}
             </div>
         `;
 
         } else {
             const {ev, start, end, time} = item;
-            let opacity = (now>=start && now<=end)?1:0.5;
+            let isHappening = (currentDateOffset === 0 && now>=start && now<=end);
+            let opacity = isHappening ? 1 : (currentDateOffset === 0 ? 0.7 : 1); 
+            
             let eventDescription = ev.description;
             if(ev.type==="weekly-daily" && ev.getDailyContent) eventDescription = ev.getDailyContent(currentDate.getDay());
             else if(ev.type==="4week-cycle" && ev.getWeeklyContent) eventDescription = ev.getWeeklyContent(currentDate);
             
             card.style.opacity=opacity;
-            /*&if (!(now >= start && now <= end)) {
-    card.classList.add("inactive");
-}
-*/
+
+            // Xử lý hiển thị thời gian: ưu tiên khung giờ đang/sắp diễn ra
+            let timeDisplay;
+            if (currentDateOffset === 0) {
+                if (isHappening) {
+                    timeDisplay = `<span style="color: #d32f2f; font-weight: bold;">${time.start} - ${time.end}</span>`;
+                } else if (now < start) {
+                    timeDisplay = `<span style="color: #ff9800; font-weight: bold;">Sắp tới: ${time.start}</span>`;
+                } else {
+                    // Nếu đã kết thúc hoặc có nhiều khung giờ khác
+                    if (ev.times && ev.times.length > 1) {
+                            timeDisplay = ev.times.map(t => `${t.start}`).join(', ') + '...';
+                    } else {
+                        timeDisplay = `${time.start} - ${time.end}`;
+                    }
+                }
+            } else {
+                    if (ev.times && ev.times.length > 1) {
+                        timeDisplay = ev.times.map(t => `${t.start}`).join(', ') + '...';
+                    } else {
+                        timeDisplay = `${time.start} - ${time.end}`;
+                    }
+            }
+
 
             if(ev.tooltip && ev.tooltip.length > 0){
                 const tooltipHtml = `
-                    <div class="tooltip">
+                    <div class="tooltip" data-event-name="${ev.name}">
                         <ul class="tooltip-list">
                             ${ev.tooltip.map(line => `<li>${line}</li>`).join("")}
                         </ul>
                     </div>
                 `;
+                // Thêm tooltip vào body
+                document.body.insertAdjacentHTML('beforeend', tooltipHtml);
+                addTooltipEvents(card, null, ev.name);
+                
                 card.innerHTML=`
                     <div class="task-item">
                         <h3>${ev.name}</h3>
                         <p>${eventDescription}</p>
-                        <p>${time.start} - ${time.end}</p>
-                        ${tooltipHtml}
+                        <p>${timeDisplay}</p>
                     </div>
                 `;
             } else {
@@ -605,13 +869,55 @@ function renderEvents(currentDate){
                     <div class="task-item">
                         <h3>${ev.name}</h3>
                         <p>${eventDescription}</p>
-                        <p>${time.start} - ${time.end}</p>
+                        <p>${timeDisplay}</p>
                     </div>
                 `;
             }
         }
         eventsGrid.appendChild(card);
     });
+
+    // Render sự kiện KHÔNG CỐ ĐỊNH 
+    filteredOtherEvents.forEach((ev, index) => {
+        const card = document.createElement('div');
+        card.className='event-card'; 
+        card.setAttribute('data-event-id', `other-${index}`);
+        
+        let tooltipHtml = "";
+        if (ev.tooltip && ev.tooltip.length > 0) {
+            tooltipHtml = `
+                <div class="tooltip" data-event-name="${ev.name} Other">
+                    <ul class="tooltip-list">
+                        ${ev.tooltip.map(line => `<li>${line}</li>`).join("")}
+                    </ul>
+                </div>
+            `;
+            document.body.insertAdjacentHTML('beforeend', tooltipHtml);
+            addTooltipEvents(card, null, `${ev.name} Other`);
+        }
+        
+        const timesArray = ev.times || [{ start: "00:00", end: "23:59"}];
+        
+        let timeDisplay;
+        if (timesArray.length > 1) {
+            timeDisplay = timesArray.map(t => `${t.start}`).join(', ') + '...';
+        } else {
+            timeDisplay = `${timesArray[0].start} - ${timesArray[0].end}`;
+        }
+        
+        let dayDisplay = ev.description || "Không cố định";
+
+
+        card.innerHTML = `
+            <div class="task-item">
+                <h3>${ev.name}</h3>
+                <p>${dayDisplay}</p>
+                <p>${timeDisplay}</p>
+            </div>
+        `;
+        otherEventsGrid.appendChild(card);
+    });
+
 
     const currentViewedDateDiv = document.getElementById('currentViewedDate');
     currentViewedDateDiv.textContent = "Ngày đang xem: " + 
@@ -623,37 +929,58 @@ function renderEvents(currentDate){
         });
 }
 
+
+/**
+ * Cập nhật viewedDate và gọi renderEvents
+ */
 function changeDay(d){ 
-    currentDateOffset += d; 
+    // Cộng d vào viewedDate hiện tại để chuyển ngày
+    viewedDate.setDate(viewedDate.getDate() + d); 
+
+    // Tính lại currentDateOffset dựa trên ngày hôm nay và viewedDate mới
     const today = new Date();
-    const newDate = new Date(today);
-    newDate.setDate(today.getDate()+currentDateOffset);
-    renderEvents(newDate); 
+    today.setHours(0, 0, 0, 0);
+
+    const viewedDateNormalized = new Date(viewedDate);
+    viewedDateNormalized.setHours(0, 0, 0, 0);
+
+    const timeDiff = viewedDateNormalized.getTime() - today.getTime();
+    currentDateOffset = Math.round(timeDiff / (1000 * 60 * 60 * 24)); // làm tròn để xử lý múi giờ
+
+    renderEvents(viewedDate); 
 }
 
 function goToToday(){ 
     currentDateOffset=0; 
-    renderEvents(new Date()); 
+    viewedDate = new Date(); // Đặt lại ngày đang xem là hôm nay
+    viewedDate.setHours(0, 0, 0, 0); // Chuẩn hóa
+    renderEvents(viewedDate); 
 }
 
+// **********************************************
+// FIX LỖI 3: Xóa lệnh gọi renderEvents khỏi setInterval
+// **********************************************
 setInterval(()=>{
     const dateElement = document.getElementById('currentDate');
     const now = new Date();
     dateElement.textContent = "Đang là " + 
         now.toLocaleString('vi-VN',{ 
             weekday:'long', 
-            year:'numeric', 
-            month:'long', 
-            day:'numeric', 
-            hour:'2-digit', 
-            minute:'2-digit', 
-            second:'2-digit' 
+            hour: '2-digit', 
+            minute: '2-digit', 
+            second: '2-digit' 
         });
-},1000);
+    // CHỈ CẬP NHẬT THỜI GIAN, KHÔNG RENDER LẠI SỰ KIỆN NỮA.
+}, 1000);
 
-const initialDate = new Date();
-renderEvents(initialDate);
+document.addEventListener('DOMContentLoaded', () => {
+    // Đặt lại ngày hôm nay và render lần đầu
+    goToToday(); 
+    // Cập nhật ngày giờ hiện tại
+    document.getElementById('currentDate').textContent = "Đang là " + 
+        new Date().toLocaleString('vi-VN',{ weekday:'long', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+});
+
 </script>
-
 </body>
 </html>

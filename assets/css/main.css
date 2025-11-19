@@ -2278,3 +2278,48 @@ button,
 section:target {
   display: block; /* chỉ hiện section được chọn */
 }
+/* ================= DARK MODE DỄ NHÌN ================= */
+body.dark-mode {
+    background-color: #1c1c1c; /* nền xám đậm vừa phải */
+    color: #eeeeee; /* chữ trắng sáng */
+}
+
+body.dark-mode header.major h2,
+body.dark-mode h3,
+body.dark-mode li,
+body.dark-mode p,
+body.dark-mode a {
+    color: #eeeeee; /* chữ sáng dễ đọc */
+}
+
+body.dark-mode nav#menu,
+body.dark-mode #sidebar,
+body.dark-mode .inner,
+body.dark-mode #wrapper,
+body.dark-mode #main {
+    background-color: #2b2b2b; /* sidebar + menu nền xám nhạt hơn */
+    color: #eeeeee;
+}
+
+body.dark-mode nav#menu ul li a,
+body.dark-mode nav#menu ul li span.opener {
+    color: #ffffff; /* link xanh nhạt, dịu mắt */
+}
+
+body.dark-mode section,
+body.dark-mode ul {
+    border-color: #444; /* border nhẹ */
+}
+
+body.dark-mode input,
+body.dark-mode select,
+body.dark-mode textarea {
+    background-color: #2b2b2b;
+    color: #eeeeee;
+    border: 1px solid #555;
+}
+
+body.dark-mode iframe {
+    background-color: #1c1c1c;
+    color: #eeeeee;
+}
